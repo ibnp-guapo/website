@@ -42,16 +42,39 @@ final class ProgramacaoController
         foreach ($agenda->cultosRegulares as $culto) {
             $googleCalendarUrls[$culto->id] = $this->buildGoogleCalendarUrl($culto, $agenda);
 
+            // Encontro semanal: startDate/endDate apontam para a próxima ocorrência
+            // (exigido pelo Google para rich results de Evento) e são recalculados a cada acesso.
+            [$inicio, $fim] = $this->proximaOcorrencia($culto, $agenda->timezone);
+
             $schemaEvents[] = [
                 '@type' => 'Event',
                 'name' => $culto->nome,
                 'description' => $culto->descricao,
+                'startDate' => $inicio->format('c'),
+                'endDate' => $fim->format('c'),
+                'image' => [
+                    'https://ibnpguapo.org.br/assets/images/hero-transformacao-infantil.jpg',
+                ],
                 'eventSchedule' => [
                     '@type' => 'Schedule',
                     'byDay' => str_contains(mb_strtolower($culto->diaSemana), 'quarta') ? 'https://schema.org/Wednesday' : 'https://schema.org/Sunday',
+                    'repeatFrequency' => 'P1W',
+                    'startDate' => $inicio->format('Y-m-d'),
                     'startTime' => $culto->horario . ':00',
                     'endTime' => $culto->getHorarioFim() . ':00',
                     'scheduleTimezone' => $agenda->timezone,
+                ],
+                'offers' => [
+                    '@type' => 'Offer',
+                    'price' => '0',
+                    'priceCurrency' => 'BRL',
+                    'availability' => 'https://schema.org/InStock',
+                    'validFrom' => $inicio->modify('-7 days')->format('c'),
+                    'url' => 'https://ibnpguapo.org.br/programacao',
+                ],
+                'performer' => [
+                    '@type' => 'Organization',
+                    'name' => $agenda->nomeOrganizacao,
                 ],
                 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
                 'eventStatus' => 'https://schema.org/EventScheduled',
@@ -161,6 +184,34 @@ final class ProgramacaoController
             cultosRegulares: $cultos,
             eventosEspeciais: (array) ($data['eventosEspeciais'] ?? [])
         );
+    }
+
+    /**
+     * Próxima ocorrência (início e fim) de um encontro semanal, no fuso da agenda.
+     * Se o encontro de hoje ainda não terminou, retorna o de hoje.
+     *
+     * @return array{0: \DateTimeImmutable, 1: \DateTimeImmutable}
+     */
+    public function proximaOcorrencia(CultoRegularDto $culto, string $timezone, ?\DateTimeImmutable $agora = null): array
+    {
+        $tz = new \DateTimeZone($timezone);
+        $agora = ($agora ?? new \DateTimeImmutable('now', $tz))->setTimezone($tz);
+
+        // ISO-8601: 1 = segunda ... 7 = domingo
+        $diaAlvo = str_contains(mb_strtolower($culto->diaSemana), 'quarta') ? 3 : 7;
+        [$h, $m] = array_map('intval', explode(':', $culto->horario) + [1 => '0']);
+
+        $inicio = $agora->setTime($h, $m);
+        $diff = ($diaAlvo - (int) $agora->format('N') + 7) % 7;
+        $inicio = $inicio->modify("+{$diff} days");
+        $fim = $inicio->modify("+{$culto->duracaoMinutos} minutes");
+
+        if ($fim <= $agora) {
+            $inicio = $inicio->modify('+7 days');
+            $fim = $fim->modify('+7 days');
+        }
+
+        return [$inicio, $fim];
     }
 
     /**

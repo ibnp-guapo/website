@@ -56,6 +56,48 @@ final class ProgramacaoRoutesTest extends TestCase
         $this->assertStringNotContainsString('bg-slate-900', $output);
     }
 
+    public function testSchemaEventTemCamposExigidosPeloGoogle(): void
+    {
+        ob_start();
+        $this->controller->index();
+        $output = (string) ob_get_clean();
+
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $output, $m);
+        $this->assertNotEmpty($m, 'JSON-LD de eventos não encontrado');
+        $data = json_decode($m[1], true);
+        $this->assertIsArray($data);
+
+        foreach ($data['@graph'] as $evento) {
+            $this->assertSame('Event', $evento['@type']);
+            foreach (['startDate', 'endDate', 'image', 'offers', 'performer', 'location'] as $campo) {
+                $this->assertArrayHasKey($campo, $evento, "Campo {$campo} ausente");
+            }
+            $inicio = new \DateTimeImmutable($evento['startDate']);
+            $this->assertGreaterThan(new \DateTimeImmutable('now'), new \DateTimeImmutable($evento['endDate']));
+            $this->assertSame('7', $inicio->format('N'));
+            $this->assertSame('0', $evento['offers']['price']);
+        }
+    }
+
+    public function testProximaOcorrenciaVaiParaODomingoCertoNoFuso(): void
+    {
+        $culto = $this->controller->loadAgenda()->cultosRegulares[0]; // domingo 09:00, 90 min
+        $tz = 'America/Sao_Paulo';
+
+        // Segunda-feira -> próximo domingo
+        [$i, $f] = $this->controller->proximaOcorrencia($culto, $tz, new \DateTimeImmutable('2026-12-07 15:00', new \DateTimeZone($tz)));
+        $this->assertSame('2026-12-13T09:00:00-03:00', $i->format('c'));
+        $this->assertSame('2026-12-13T10:30:00-03:00', $f->format('c'));
+
+        // Domingo durante o encontro -> hoje
+        [$i] = $this->controller->proximaOcorrencia($culto, $tz, new \DateTimeImmutable('2026-12-13 10:00', new \DateTimeZone($tz)));
+        $this->assertSame('2026-12-13T09:00:00-03:00', $i->format('c'));
+
+        // Domingo depois do encontro -> domingo seguinte
+        [$i] = $this->controller->proximaOcorrencia($culto, $tz, new \DateTimeImmutable('2026-12-13 11:00', new \DateTimeZone($tz)));
+        $this->assertSame('2026-12-20T09:00:00-03:00', $i->format('c'));
+    }
+
     public function testLoadAgendaReturnsValidData(): void
     {
         $agenda = $this->controller->loadAgenda();

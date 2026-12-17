@@ -27,6 +27,18 @@ final class HttpRoutesTest extends TestCase
         $this->legalDocController = new LegalDocController();
     }
 
+    public function testLinkCurtoDaComunidadeApontaParaConviteDoWhatsApp(): void
+    {
+        $this->assertMatchesRegularExpression(
+            '#^https://chat\.whatsapp\.com/[A-Za-z0-9]{10,}$#',
+            PageController::LINK_COMUNIDADE_WHATSAPP
+        );
+
+        $router = (string) file_get_contents(__DIR__ . '/../../public/index.php');
+        $this->assertStringContainsString("\$router->get('/comunidade'", $router);
+        $this->assertStringContainsString('->comunidade()', $router);
+    }
+
     public function testHomeRouteReturnsOkAndRendersHtml(): void
     {
         ob_start();

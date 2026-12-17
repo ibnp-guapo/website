@@ -8,6 +8,13 @@ use App\Services\BladeViewRenderer;
 
 final class PageController
 {
+    /**
+     * Convite da Comunidade da IBNP no WhatsApp.
+     * Usado no link curto ibnpguapo.org.br/comunidade (bio do Instagram).
+     * Se o convite for redefinido no WhatsApp, troque só aqui.
+     */
+    public const LINK_COMUNIDADE_WHATSAPP = 'https://chat.whatsapp.com/EjrTSzuvmYz8V8qaN9uYEy';
+
     private BladeViewRenderer $renderer;
     private string $baseDir;
 
@@ -19,6 +26,17 @@ final class PageController
         $cachePath = "{$this->baseDir}/storage/cache/views";
 
         $this->renderer = $renderer ?? new BladeViewRenderer($viewsPath, $cachePath);
+    }
+
+    /**
+     * Link curto /comunidade: redireciona (302, sem cache) para a Comunidade no WhatsApp.
+     * 302 de propósito, para que a troca do convite valha na hora.
+     */
+    public function comunidade(): void
+    {
+        header('Cache-Control: no-store, max-age=0');
+        header('X-Robots-Tag: noindex');
+        header('Location: ' . self::LINK_COMUNIDADE_WHATSAPP, true, 302);
     }
 
     /**

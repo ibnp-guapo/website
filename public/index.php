@@ -98,6 +98,11 @@ $router->get('/guia-de-chegada', function () use ($pageController): void {
     $pageController->guiaDeChegada();
 });
 
+// Rota 10.1: Link curto da Comunidade no WhatsApp (bio do Instagram)
+$router->get('/comunidade', function () use ($pageController): void {
+    $pageController->comunidade();
+});
+
 // Controller do Blog (Spec 25)
 $blogController = new \App\Controllers\BlogController();
 

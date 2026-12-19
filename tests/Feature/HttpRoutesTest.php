@@ -49,6 +49,9 @@ final class HttpRoutesTest extends TestCase
         $this->assertStringContainsString('<!DOCTYPE html>', $output);
         $this->assertStringContainsString('IBNP', $output);
         $this->assertStringContainsString('Encontros da Semana', $output);
+        $this->assertStringContainsString('https://mapaosc.ipea.gov.br/selo-osc/775976', $output);
+        $this->assertStringContainsString('/assets/images/selo-mapa-osc.png', $output);
+        $this->assertFileExists(__DIR__ . '/../../public/assets/images/selo-mapa-osc.png');
     }
 
     public function testProgramacaoRouteReturnsOkAndRendersServices(): void

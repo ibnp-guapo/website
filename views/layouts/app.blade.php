@@ -176,6 +176,10 @@
                         <span class="block">Rua Presidente Kennedy, Qd. 21, Lt. 13, Centro, Guapó – GO, CEP 75350-000</span>
                         <span class="block pt-0.5">E-mail: <a href="mailto:contato@ibnpguapo.org.br" class="text-primary hover:underline font-medium">contato@ibnpguapo.org.br</a></span>
                     </div>
+                    <!-- Selo do Mapa das OSC (Ipea): página oficial da IBNP no cadastro -->
+                    <a href="https://mapaosc.ipea.gov.br/selo-osc/775976" target="_blank" rel="noopener noreferrer" title="Selo da IBNP no Mapa das Organizações da Sociedade Civil (abre em nova aba)" class="inline-flex items-center rounded-xl bg-white border border-outline-variant/30 px-3 py-2 hover:opacity-90 transition-opacity">
+                        <img src="/assets/images/selo-mapa-osc.png" alt="IBNP no Mapa das Organizações da Sociedade Civil, do Ipea" width="130" height="36" loading="lazy" style="width: 130px; height: 36px; object-fit: contain;">
+                    </a>
                 </div>
 
                 <!-- Quick Links -->

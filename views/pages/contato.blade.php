@@ -38,7 +38,7 @@
                         Centro, Guapó – GO<br>
                         CEP: 75350-000
                     </p>
-                    <a href="https://maps.google.com/?q=Rua+Presidente+Kennedy+Qd+21+Lt+13+Centro+Guapó+GO" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:text-primary transition-colors">
+                    <a href="https://maps.google.com/?q=Igreja+Batista+Nacional+da+Paz+Guapo+GO" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:text-primary transition-colors">
                         <span class="material-symbols-outlined text-[16px]">directions</span>
                         <span>Abrir rota no Google Maps</span>
                     </a>

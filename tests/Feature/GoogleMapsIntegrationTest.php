@@ -41,13 +41,9 @@ final class GoogleMapsIntegrationTest extends TestCase
         $this->assertStringContainsString('role="region"', $output);
         $this->assertStringContainsString('aria-label="Mapa de localização da Igreja Batista Nacional da Paz de Guapó"', $output);
         
-        // Coordenadas canônicas do Templo Sede
-        $this->assertStringContainsString('-16.8315', $output);
-        $this->assertStringContainsString('-49.5317', $output);
-
-        // Deve conter script do Google Maps com a chave de API
-        $this->assertStringContainsString('maps.googleapis.com/maps/api/js', $output);
-        $this->assertStringContainsString('AIzaSyDbEVEEZhm1QcIJqm5nZvBfeG7uprFRppY', $output);
+        // Mapa incorporado gratuito: não depende de chave de API nem de faturamento
+        $this->assertStringContainsString('google.com/maps?q=IBNP+Guap%C3%B3', $output);
+        $this->assertStringNotContainsString('maps.googleapis.com/maps/api/js', $output);
 
         // Deve conter rota direta de navegação para aplicativos mobile
         $this->assertStringContainsString('maps.google.com/?q=', $output);
@@ -64,9 +60,9 @@ final class GoogleMapsIntegrationTest extends TestCase
         
         // Deve possuir elemento de mapa com acessibilidade
         $this->assertStringContainsString('aria-label="Mapa de localização da Igreja Batista Nacional da Paz de Guapó"', $output);
-        $this->assertStringContainsString('-16.8315', $output);
-        $this->assertStringContainsString('-49.5317', $output);
-        $this->assertStringContainsString('maps.googleapis.com/maps/api/js', $output);
-        $this->assertStringContainsString('AIzaSyDbEVEEZhm1QcIJqm5nZvBfeG7uprFRppY', $output);
+        $this->assertStringContainsString('-16.8350', $output);
+        $this->assertStringContainsString('-49.5332', $output);
+        $this->assertStringContainsString('google.com/maps?q=IBNP+Guap%C3%B3', $output);
+        $this->assertStringNotContainsString('maps.googleapis.com/maps/api/js', $output);
     }
 }

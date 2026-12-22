@@ -165,7 +165,7 @@ final class PageRoutesTest extends TestCase
         $this->assertStringContainsString('ibnpguapo.org.br', $output);
         $this->assertStringContainsString('@ibnp_guapo', $output);
         $this->assertStringContainsString('@ibnpguapo', $output);
-        $this->assertStringContainsString('google.com/maps/embed', $output);
+        $this->assertStringContainsString('google.com/maps?q=IBNP+Guap%C3%B3', $output);
         $this->assertStringContainsString('material-symbols-outlined', $output);
         $this->assertStringContainsString('church', $output);
         $this->assertStringContainsString('chat', $output);

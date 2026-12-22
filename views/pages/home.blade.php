@@ -756,7 +756,7 @@
                     <!-- Map Footer Bar with Direct Action -->
                     <div class="p-4 bg-surface-cream-light border-t border-outline-variant/30 flex flex-wrap items-center justify-between gap-3">
                         <div class="text-xs text-text-muted">
-                            <strong class="text-on-surface">Coordenadas:</strong> -16.8322, -49.5317 • Centro de Guapó
+                            <strong class="text-on-surface">Coordenadas:</strong> -16.8350, -49.5332 • Centro de Guapó
                         </div>
                         <a class="inline-flex items-center gap-2 bg-primary text-on-primary px-4 py-2 rounded-xl text-xs font-bold hover:bg-secondary-container transition-all active:scale-95 shadow-sm" href="https://maps.google.com/?q=Igreja+Batista+Nacional+da+Paz+Guapo+GO" rel="noopener noreferrer" target="_blank">
                             <span class="material-symbols-outlined text-[18px]">open_in_new</span>

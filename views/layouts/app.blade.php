@@ -260,5 +260,19 @@
             }
         });
     </script>
+
+    <!-- VLibras (Governo Federal): tradução automática para Libras. Só carrega depois da página pronta,
+         para não atrasar o site se o servidor do VLibras estiver lento ou fora do ar. -->
+    <script>
+        window.addEventListener('load', function () {
+            var script = document.createElement('script');
+            script.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+            script.async = true;
+            script.onload = function () {
+                new window.VLibras.Widget('https://vlibras.gov.br/app');
+            };
+            document.body.appendChild(script);
+        });
+    </script>
 </body>
 </html>

@@ -265,7 +265,11 @@ Doações, créditos e eventos ficam no mesmo arquivo para que uma única grava�
 - Formulário: valor, destino, e-mail, CPF/CNPJ e nome (opcional).
 - Depois de criar a cobrança: QR Code, copia-e-cola e o aviso da seção 4.
 - Informa o uso da sobra: *"Se a arrecadação passar da meta, o valor a mais será usado na mesma obra."*
-- Valores prontos: R$ 10, 20, 50 e 100, mais o campo para digitar outro.
+- Ordem: apelo com foto, progresso, formulário, fotos das salas, barras por sala e por material, compartilhamento.
+- Fotos "hoje / como vai ficar" em `public/assets/images/centro/`. Toda imagem do projeto leva o aviso de que é ilustrativa.
+- O destino já vem sugerido: a primeira sala incompleta na ordem canônica. A pessoa pode trocar.
+- Valores prontos: R$ 10, 20, 50, 100 e 680 (uma porta), mais o campo para digitar outro. Cada um mostra o que compra pelos preços da matriz, já descontada a tarifa pública de R$ 1,99. Se um preço mudar, revisar `VALORES_SUGERIDOS`.
+- O texto deixa claro que o espaço ainda não está aberto.
 - A página do PIX é sempre `noindex` e, depois do pagamento, mostra o agradecimento.
 - Segue o design system do portal e a WCAG 2.1 AA. As barras têm nome e valor acessíveis.
 

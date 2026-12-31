@@ -16,7 +16,15 @@ use RuntimeException;
  */
 final class CentroEducacionalController
 {
-    public const VALORES_SUGERIDOS = [10, 20, 50, 100];
+    /** Valor em reais => o que ele compra pelos preços da matriz, já sem a tarifa pública do PIX */
+    public const VALORES_SUGERIDOS = [
+        10 => '1,5 kg de rejunte',
+        20 => '1,5 litro de selador',
+        50 => '1 saco de argamassa',
+        100 => '3 litros de tinta',
+        680 => '1 porta completa',
+    ];
+    public const VALOR_INICIAL = '50';
 
     private const ROTA = '/centro-educacional';
     private const ERRO_INDISPONIVEL = 'A campanha está indisponível no momento. Tente novamente em alguns minutos.';
@@ -184,12 +192,31 @@ final class CentroEducacionalController
             // Sem rota, o layout marca a página como noindex
             'currentRoute' => $configurado && !$teste && $status === 200 ? self::ROTA : null,
             'progresso' => $progresso,
+            'proxima' => $progresso === null ? null : self::proximaSala($progresso['salas']),
+            'valorInicial' => self::VALOR_INICIAL,
             'situacao' => $situacao,
             'ambienteDeTeste' => $teste,
             'valoresSugeridos' => self::VALORES_SUGERIDOS,
             'erros' => $situacao === 'aberta' ? $erros : [],
             'old' => $old,
         ]);
+    }
+
+    /**
+     * Primeira sala incompleta na ordem canônica: destino sugerido a quem não quer escolher.
+     *
+     * @param array<string, array{nome: string, meta: int, creditado: int, percentual: int}> $salas
+     * @return array{id: string, nome: string, falta: int}|null
+     */
+    private static function proximaSala(array $salas): ?array
+    {
+        foreach ($salas as $id => $sala) {
+            if ($sala['creditado'] < $sala['meta']) {
+                return ['id' => $id, 'nome' => $sala['nome'], 'falta' => $sala['meta'] - $sala['creditado']];
+            }
+        }
+
+        return null;
     }
 
     /**

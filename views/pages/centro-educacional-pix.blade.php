@@ -20,6 +20,8 @@
             @elseif ($estado !== 'pendente')
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-on-surface">Recebemos sua doação. Muito obrigado!</h1>
                 <p class="text-on-surface-variant">O PIX de {{ $valor }} entrou na conta da igreja, e as barras da campanha já foram atualizadas.</p>
+                <p class="text-on-surface">Agora ajude a campanha a chegar a mais gente:</p>
+                <a href="https://api.whatsapp.com/send?text={{ rawurlencode('Eu ajudei a terminar o Centro Educacional da IBNP Guapó. Veja como as salas vão ficar e ajude também: https://ibnpguapo.org.br/centro-educacional') }}" target="_blank" rel="noopener noreferrer" class="{{ $botao }} bg-[#25D366] text-on-surface hover:bg-[#1ebe5b]">Compartilhar no WhatsApp</a>
             @elseif ($qrCode === null)
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-on-surface">O QR Code ainda não carregou</h1>
                 <p role="alert" class="text-on-surface-variant">Sua cobrança de {{ $valor }} foi criada, mas não conseguimos mostrar o código agora. Tente de novo em instantes. Isso não gera outra cobrança.</p>

@@ -260,6 +260,31 @@ final class CentroEducacionalTest extends TestCase
         $this->assertSame([], $this->chamadas);
     }
 
+    public function testCadaValorSugeridoCompraOQueAPaginaDiz(): void
+    {
+        // quantidade anunciada => preço unitário da matriz, em centavos
+        $compras = [10 => [1.5, 411], 20 => [1.5, 1128], 50 => [1, 4300], 100 => [3, 3196], 680 => [1, 67574]];
+        $this->assertSame(array_keys($compras), array_keys(CentroEducacionalController::VALORES_SUGERIDOS));
+
+        foreach ($compras as $reais => [$quantidade, $preco]) {
+            $this->assertStringStartsWith(str_replace('.', ',', (string) $quantidade), CentroEducacionalController::VALORES_SUGERIDOS[$reais]);
+            $this->assertGreaterThanOrEqual($quantidade * $preco, $reais * 100 - 199);
+        }
+    }
+
+    public function testDestinoSugeridoEhAPrimeiraSalaEAsFotosExistem(): void
+    {
+        $html = $this->abrir()[1];
+
+        $this->assertMatchesRegularExpression('/<input[^>]*value="sala:hall"[^>]* checked\s*>/', $html);
+        $this->assertSame(1, preg_match_all('/<input type="radio"[^>]* checked\s*>/', $html));
+        $this->assertGreaterThan(0, preg_match_all('#/assets/images/centro/[\w.-]+#', $html, $fotos));
+        foreach (array_unique($fotos[0]) as $foto) {
+            $this->assertFileExists(dirname(__DIR__, 2) . '/public' . $foto);
+        }
+        $this->assertSame(substr_count($html, 'class="antes-depois '), substr_count($html, 'A imagem do projeto é ilustrativa.'));
+    }
+
     public function testTextosNaoApresentamOCentroComoEmFuncionamento(): void
     {
         $textos = mb_strtolower(strip_tags($this->conteudo($this->abrir()[1]) . $this->conteudo($this->abrir('', '')[1])));

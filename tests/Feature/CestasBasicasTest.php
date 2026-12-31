@@ -235,19 +235,23 @@ final class CestasBasicasTest extends TestCase
         }
     }
 
-    public function testDestaqueSoEmAcaoSocialComNatalSemFomeIntacto(): void
+    public function testDestaqueEmAcaoSocialECartaoNaHomeComResultadoDoNatalSemFome(): void
     {
         $this->creditar($this->cestas, 'cesta', 'cesta', 'pay_x', 6501);
         $acaoSocial = $this->paginaDoSite('acaoSocial');
 
-        $this->assertSame(1, substr_count($acaoSocial, 'href="/cestas-basicas"'));
+        $this->assertSame(2, substr_count($acaoSocial, 'href="/cestas-basicas"')); // destaque e Natal Sem Fome
         $this->assertStringContainsString('>Doar uma cesta</a>', $acaoSocial);
         $this->assertStringContainsString('Campanha o ano todo', $acaoSocial);
         $this->assertStringContainsString('R$ 65,01', $acaoSocial);
         $this->assertStringContainsString('id="natal-sem-fome"', $acaoSocial);
-        $this->assertStringContainsString('chave CNPJ', $acaoSocial);
+        $this->assertStringContainsString('20 cestas básicas entregues', $acaoSocial);
+        $this->assertStringNotContainsString('Meta: 50 cestas', $acaoSocial);
+        $this->assertStringContainsString('A chave PIX oficial da igreja é o nosso CNPJ', $acaoSocial);
 
-        $this->assertStringNotContainsString('/cestas-basicas', $this->paginaDoSite('home'));
+        $home = $this->paginaDoSite('home');
+        $this->assertSame(1, substr_count($home, 'href="/cestas-basicas"'));
+        $this->assertStringContainsString('entregamos 20 cestas', $home);
 
         file_put_contents($this->base . '.cestas', '{');
         $semDados = $this->paginaDoSite('acaoSocial');

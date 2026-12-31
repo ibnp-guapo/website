@@ -5,7 +5,7 @@
 Arrecadar por PIX o dinheiro de **10 cestas básicas de R$ 65** (R$ 650). Ao completar, a igreja compra e doa as cestas, e a campanha recomeça sem data para terminar.
 
 - **Quem recebe:** famílias em vulnerabilidade cadastradas no CRAS de Guapó. Nenhum texto promete cesta a quem pede ajuda (Spec 24).
-- **Fora do escopo:** o Natal Sem Fome, que continua com a chave PIX do CNPJ. O que entra por essa chave não conta nesta campanha.
+- **Fora do escopo:** o Natal Sem Fome de dezembro de 2026, já encerrado, com 20 cestas entregues. O que entra pela chave PIX do CNPJ não conta nesta campanha.
 
 O que não estiver aqui segue a [Spec 27](27-campanhas-doacao-centro-educacional-asaas.md): contratos do Asaas (seção 5), registro da doação (6.3), limite de pedidos (6.6), LGPD (7) e falhas (9).
 
@@ -55,7 +55,10 @@ O botão "1 cesta" custa **R$ 67** para cobrir a tarifa de R$ 1,99 por PIX.
 
 ## 5. Onde aparece
 
-Só em **Ação Social**, logo após a faixa do Centro Educacional, e no `sitemap.xml`. Não entra na página inicial nem nos menus.
+- **Ação Social:** destaque logo após a faixa do Centro Educacional, e link no resultado do Natal Sem Fome.
+- **Página inicial:** cartão "Cestas Básicas" em Ação Social em Guapó, no lugar do pedido do Natal Sem Fome.
+- **Sobre Nós** e `sitemap.xml`.
+- Não entra nos menus.
 
 ## 6. Conversão no Google Ads
 
@@ -72,5 +75,5 @@ Vale para as duas campanhas de doação. Os textos dos anúncios estão em [camp
 - [x] Passar de R$ 650 recomeça a contagem com o excedente, e o formulário continua aberto.
 - [x] Cada pagamento sobe só a barra da sua campanha, e evento repetido conta uma vez.
 - [x] Estorno desconta da rodada atual e não reabre rodada entregue.
-- [x] Página inicial e menus sem link novo, e Natal Sem Fome intacto.
+- [x] Menus sem link novo, e Natal Sem Fome com o resultado da entrega.
 - [ ] Primeira doação real conferida em produção.

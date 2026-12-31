@@ -65,12 +65,12 @@ final class CampanhaDivulgacaoTest extends TestCase
     }
 
     #[DataProvider('paginas')]
-    public function testSemLinkNosMenusEComPixDoCnpjIntacto(string $pagina): void
+    public function testSemLinkNosMenusEComCnpjNaPagina(string $pagina): void
     {
         $html = $this->abrir($pagina);
 
         $this->assertSame(1, substr_count($html, 'href="/centro-educacional"'));
-        $this->assertStringContainsString('chave CNPJ', $html);
+        $this->assertStringNotContainsString('Doe pelo Pix, chave CNPJ', $html);
         $this->assertStringContainsString('02.930.019/0001-62', $html);
     }
 

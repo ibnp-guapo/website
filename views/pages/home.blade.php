@@ -469,12 +469,12 @@
                         <span class="material-symbols-outlined text-[28px]">volunteer_activism</span>
                     </div>
                     <span class="text-xs font-bold uppercase tracking-wider text-primary block mb-1">Campanha Solidária</span>
-                    <h3 class="text-xl font-bold text-on-surface mb-2">Natal Sem Fome</h3>
+                    <h3 class="text-xl font-bold text-on-surface mb-2">Cestas Básicas</h3>
                     <p class="text-sm text-text-muted leading-relaxed mb-4">
-                        Arrecadação de cestas básicas para famílias em vulnerabilidade cadastradas no CRAS de Guapó. Doe pelo Pix, chave CNPJ 02.930.019/0001-62.
+                        No Natal Sem Fome de 2026, entregamos 20 cestas a famílias de Guapó. Agora a campanha é o ano todo, para famílias cadastradas no CRAS.
                     </p>
                 </div>
-                <a href="/acao-social#natal-sem-fome" class="pt-3 border-t border-outline-variant/20 flex items-center gap-2 text-xs font-semibold text-on-surface hover:text-primary">
+                <a href="/cestas-basicas" class="pt-3 border-t border-outline-variant/20 flex items-center gap-2 text-xs font-semibold text-on-surface hover:text-primary">
                     <span class="material-symbols-outlined text-primary text-[16px]">arrow_forward</span>
                     <span>Como ajudar</span>
                 </a>

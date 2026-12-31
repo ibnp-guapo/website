@@ -296,7 +296,7 @@ Doações, créditos e eventos ficam no mesmo arquivo para que uma única grava�
 - Sem link nos menus nem no rodapé, por decisão da liderança.
 - Se o arquivo de doações estiver ilegível, a chamada aparece sem a barra e a página abre normalmente.
 - `/centro-educacional` está no `public/sitemap.xml`. A página do PIX não.
-- A chave PIX do CNPJ, usada no Natal Sem Fome e nas contribuições gerais, não muda.
+- A chave PIX do CNPJ, usada nas contribuições gerais, não muda.
 
 ---
 

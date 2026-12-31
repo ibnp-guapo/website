@@ -112,7 +112,7 @@
                             Entendemos que a fé cristã genuína se expressa no amor prático e no serviço à comunidade. Por isso a IBNP serve Guapó com ações concretas de cuidado com as famílias e a infância.
                         </p>
                         <p>
-                            Entre elas estão a campanha <strong class="text-on-surface font-bold">Natal Sem Fome</strong>, de cestas básicas para famílias atendidas pelo CRAS, o <strong class="text-on-surface font-bold">Coral de Natal Infantil</strong>, gratuito para crianças de 5 a 12 anos, e a orientação gratuita a novos moradores pelo <strong class="text-on-surface font-bold">Guia de Chegada</strong> e pelo blog. Fora do Brasil, apoiamos com ofertas regulares a Escola Nova Esperança, em Angola.
+                            Entre elas estão a <a href="/cestas-basicas" class="text-on-surface font-bold underline">campanha de cestas básicas</a> para famílias cadastradas no CRAS, que acontece o ano todo e nasceu do <strong class="text-on-surface font-bold">Natal Sem Fome</strong>, o <strong class="text-on-surface font-bold">Coral de Natal Infantil</strong>, gratuito para crianças de 5 a 12 anos, e a orientação gratuita a novos moradores pelo <strong class="text-on-surface font-bold">Guia de Chegada</strong> e pelo blog. Fora do Brasil, apoiamos com ofertas regulares a Escola Nova Esperança, em Angola.
                         </p>
                     </div>
                     <div class="mt-6 p-6 rounded-2xl bg-surface-pure border border-outline-variant/30 elevation-warm-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -122,7 +122,7 @@
                             </div>
                             <div>
                                 <h3 class="text-base font-bold text-on-surface">Ação Social da IBNP</h3>
-                                <p class="text-xs text-text-muted">Natal Sem Fome • Coral de Natal Infantil • Guia de Chegada • Angola</p>
+                                <p class="text-xs text-text-muted">Cestas Básicas • Coral de Natal Infantil • Guia de Chegada • Angola</p>
                             </div>
                         </div>
                         <a href="/acao-social" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-secondary text-on-secondary text-xs font-bold shadow-sm hover:bg-secondary/90 transition-all active:scale-95 whitespace-nowrap" title="Conhecer as ações e projetos sociais da IBNP">

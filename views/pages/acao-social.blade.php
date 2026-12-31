@@ -118,7 +118,7 @@
                     <div class="space-y-3 mb-8">
                         <div class="flex items-start gap-3 text-xs sm:text-sm text-on-surface">
                             <span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">check_circle</span>
-                            <span><strong>Natal Sem Fome:</strong> campanha de cestas básicas para famílias em vulnerabilidade cadastradas no CRAS de Guapó.</span>
+                            <span><strong>Cestas básicas:</strong> campanha o ano todo para famílias em vulnerabilidade cadastradas no CRAS de Guapó, com o Natal Sem Fome em dezembro.</span>
                         </div>
                         <div class="flex items-start gap-3 text-xs sm:text-sm text-on-surface">
                             <span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">check_circle</span>
@@ -131,13 +131,15 @@
                     </div>
 
                     <!-- Destaque: Natal Sem Fome -->
-                    <div id="natal-sem-fome" class="p-4 rounded-2xl bg-surface-cream-warm/50 border border-outline-variant/40 mb-4 space-y-1 scroll-mt-28">
+                    <div id="natal-sem-fome" class="p-4 rounded-2xl bg-surface-cream-warm/50 border border-outline-variant/40 mb-4 space-y-3 scroll-mt-28">
                         <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-primary">
                             <span class="material-symbols-outlined text-[14px]">volunteer_activism</span>
-                            <span>Campanha Natal Sem Fome • Dezembro 2026</span>
+                            <span>Natal Sem Fome • Dezembro de 2026</span>
                         </span>
-                        <p class="text-xs font-bold text-on-surface">Meta: 50 cestas básicas para famílias atendidas pelo CRAS</p>
-                        <p class="text-[11px] text-text-muted">Doe R$ 5,20 pelo Pix, chave CNPJ <strong class="text-on-surface">02.930.019/0001-62</strong> (Igreja Batista Nacional da Paz de Guapó). Vai doar outro valor? Avise a igreja pelo WhatsApp, para a doação ir para a campanha.</p>
+                        <p class="text-lg font-extrabold text-on-surface">20 cestas básicas entregues a famílias de Guapó</p>
+                        <p class="text-sm text-text-muted">Muito obrigado a todos que doaram, montaram e entregaram. Veja em 1 minuto como foi.</p>
+                        @include('components.video-youtube', ['video' => 'r2M6IOjUKc0', 'titulo' => 'Natal Sem Fome, 20 cestas básicas para famílias de Guapó'])
+                        <p class="text-sm text-text-muted">A ajuda continua na campanha de cestas básicas. <a href="/cestas-basicas" class="font-bold text-primary underline">Doar para as próximas cestas</a></p>
                     </div>
                     <!-- Destaque: Coral de Natal (próxima edição) -->
                     <div class="p-4 rounded-2xl bg-surface-cream-warm/50 border border-outline-variant/40 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">

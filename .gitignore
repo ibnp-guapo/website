@@ -19,5 +19,7 @@ data/legal/estatuto_extraido.txt
 
 # Armazenamento de dados dinâmicos locais (LGPD)
 /storage/data/*.json
+/storage/data/*.json.lock
+/storage/data/*.json.tmp
 
 

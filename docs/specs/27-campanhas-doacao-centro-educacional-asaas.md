@@ -234,6 +234,8 @@ Comportamento do Asaas a considerar:
 
 O arquivo de doações já é ignorado pelo Git. A escrita usa `flock(LOCK_EX)`, no padrão de `src/Services/InscricaoCoralService.php`. A chamada ao Asaas acontece **fora** da trava, para não segurar o arquivo enquanto a API responde.
 
+A trava fica em um arquivo próprio (`.lock`), e a gravação usa um arquivo temporário (`.tmp`) trocado de uma vez, para uma queda no meio não corromper os dados.
+
 Doações, créditos e eventos ficam no mesmo arquivo para que uma única gravação mantenha tudo coerente.
 
 ### 6.3 Registro da doação
@@ -243,6 +245,7 @@ Doações, créditos e eventos ficam no mesmo arquivo para que uma única grava�
   "destino": { "tipo": "material", "id": "tinta" },
   "valor_centavos": 5000,
   "liquido_centavos": 4801,
+  "estornado_centavos": 0,
   "asaas_customer_id": "cus_...",
   "asaas_payment_id": "pay_...",
   "estado": "recebida",

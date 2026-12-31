@@ -95,6 +95,8 @@
     </div>
 </section>
 
+@include('components.campanha-centro')
+
 <!-- SERVICE TIME BAR (Horizontal Announcement Banner) -->
 <div class="bg-surface-cream-warm/40 border-y border-outline-variant/40 py-3">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-on-surface">

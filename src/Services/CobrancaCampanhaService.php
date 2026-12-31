@@ -21,6 +21,8 @@ final class CobrancaCampanhaService
     private DoacaoCampanhaService $doacoes;
     private RateioCampanha $rateio;
 
+    private ?LimiteDoacoes $limite;
+
     /** @var callable(): string */
     private $geradorId;
 
@@ -36,8 +38,10 @@ final class CobrancaCampanhaService
         ?DoacaoCampanhaService $doacoes = null,
         ?RateioCampanha $rateio = null,
         ?callable $geradorId = null,
-        ?callable $relogio = null
+        ?callable $relogio = null,
+        ?LimiteDoacoes $limite = null
     ) {
+        $this->limite = $limite;
         $this->rateio = $rateio ?? RateioCampanha::carregar();
         $this->doacoes = $doacoes ?? new DoacaoCampanhaService(null, $this->rateio);
         $this->asaas = $asaas ?? new AsaasClient();
@@ -52,6 +56,7 @@ final class CobrancaCampanhaService
      * @return array{
      *     sucesso: bool,
      *     erros: array<string, string>,
+     *     limite_excedido?: bool,
      *     doacao?: array<string, mixed>,
      *     qr_code?: array{encodedImage: string, payload: string, expirationDate: string}|null,
      *     qr_indisponivel?: bool
@@ -63,7 +68,8 @@ final class CobrancaCampanhaService
         int $valorCentavos,
         string $email,
         string $cpfCnpj,
-        ?string $nome = null
+        ?string $nome = null,
+        string $visitante = ''
     ): array {
         if ($this->doacoes->progresso()['meta_atingida']) {
             return [
@@ -77,6 +83,15 @@ final class CobrancaCampanhaService
             return [
                 'sucesso' => false,
                 'erros' => $erros,
+            ];
+        }
+
+        // Depois da validação, para que erro de digitação não conte como pedido
+        if ($this->limite !== null && !$this->limite->permitir($visitante)) {
+            return [
+                'sucesso' => false,
+                'limite_excedido' => true,
+                'erros' => ['geral' => 'Muitos pedidos de PIX em pouco tempo. Tente de novo daqui a uma hora.'],
             ];
         }
 

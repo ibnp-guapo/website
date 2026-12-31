@@ -10,7 +10,7 @@
         </div>
         <span class="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-on-surface text-white text-xs font-bold pointer-events-none">Hoje</span>
         <span class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-primary text-white text-xs font-bold pointer-events-none">Como vai ficar</span>
-        <input type="range" min="0" max="100" value="50" aria-label="Comparar o espaço de {{ $nome }} hoje e como vai ficar" class="peer absolute inset-0 w-full h-full opacity-0 cursor-ew-resize" style="touch-action: pan-y">
+        <input type="range" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')" min="0" max="100" value="50" aria-label="Comparar o espaço de {{ $nome }} hoje e como vai ficar" class="peer absolute inset-0 w-full h-full opacity-0 cursor-ew-resize" style="touch-action: pan-y">
         <span class="absolute inset-0 rounded-3xl pointer-events-none peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-white" aria-hidden="true"></span>
     </div>
     <figcaption class="text-sm {{ $legenda ?? 'text-on-surface-variant' }}"><strong class="font-bold">{{ $titulo }}</strong> Arraste para comparar. A imagem do projeto é ilustrativa.</figcaption>

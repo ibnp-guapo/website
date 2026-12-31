@@ -281,6 +281,20 @@ Doações, créditos e eventos ficam no mesmo arquivo para que uma única grava�
 | Produção configurada | Formulário normal, indexável |
 | Meta atingida | Agradecimento, sem formulário |
 | Arquivo de doações ilegível | Aviso de indisponibilidade, HTTP 503 |
+| Limite de pedidos atingido | Formulário com aviso, HTTP 429, sem criar cobrança |
+
+### 6.6 Limite de pedidos de PIX
+- Até **20 por visitante** e **100 no site inteiro** por hora. O limite por visitante é folgado porque muitas pessoas podem usar o mesmo Wi-Fi da igreja.
+- Só conta o pedido com dados válidos, e a contagem acontece antes de chamar o Asaas.
+- O visitante é identificado por `REMOTE_ADDR` com o último item de `X-Forwarded-For`, porque há uma CDN na frente do site.
+- Contadores em `storage/data/limite_doacoes.json`, com trava. Se não der para gravar, responde 503.
+
+### 6.7 Onde a campanha aparece
+- Chamada na página inicial, logo após a abertura, e em `/acao-social`. As duas mostram a barra total e levam a `/centro-educacional`.
+- Sem link nos menus nem no rodapé, por decisão da liderança.
+- Se o arquivo de doações estiver ilegível, a chamada aparece sem a barra e a página abre normalmente.
+- `/centro-educacional` está no `public/sitemap.xml`. A página do PIX não.
+- A chave PIX do CNPJ, usada no Natal Sem Fome e nas contribuições gerais, não muda.
 
 ---
 
@@ -290,6 +304,7 @@ Doações, créditos e eventos ficam no mesmo arquivo para que uma única grava�
 - **Finalidade:** identificar o pagador na cobrança PIX. O formulário informa isso e que os dados são enviados ao Asaas.
 - **Onde ficam:** nome, e-mail e CPF/CNPJ seguem para o Asaas e **não são gravados pelo site**, nem em logs ou mensagens de erro.
 - **No site ficam apenas:** ids do Asaas, destino, valores, alocação, estado e data.
+- **Limite de pedidos:** guarda só um código do visitante (HMAC com chave aleatória), nunca o IP. Registros com mais de uma hora são apagados na gravação seguinte.
 - **Exposição:** a página pública mostra só totais. Não lista doadores nem doações individuais.
 
 ---
@@ -314,6 +329,7 @@ A [Spec 26](26-remocao-escola-social.md) só permite publicar projetos em funcio
 7. **Duas doações ao mesmo tempo:** a trava de arquivo faz uma esperar a outra, sem perder crédito.
 8. **Estorno que chega antes do recebimento:** a doação fica `estornada`, e um `PAYMENT_RECEIVED` posterior não credita.
 9. **Arquivo de doações ilegível:** a operação para com erro. O arquivo nunca é tratado como vazio nem sobrescrito.
+10. **Muitos pedidos em pouco tempo:** HTTP 429, sem chamar o Asaas (seção 6.6).
 
 ---
 

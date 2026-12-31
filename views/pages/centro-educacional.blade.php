@@ -246,12 +246,6 @@
 
     <script>
         (function () {
-            document.querySelectorAll('.antes-depois').forEach(function (area) {
-                area.querySelector('input').addEventListener('input', function () {
-                    area.style.setProperty('--corte', this.value + '%');
-                });
-            });
-
             var lista = document.getElementById('abas');
             if (!lista) { return; }
             var abas = Array.prototype.slice.call(lista.querySelectorAll('[role="tab"]'));

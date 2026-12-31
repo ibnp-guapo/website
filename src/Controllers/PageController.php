@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Services\AsaasClient;
 use App\Services\BladeViewRenderer;
+use App\Services\DoacaoCampanhaService;
+use RuntimeException;
 
 final class PageController
 {
@@ -17,9 +20,17 @@ final class PageController
 
     private BladeViewRenderer $renderer;
     private string $baseDir;
+    private ?DoacaoCampanhaService $doacoes;
+    private ?AsaasClient $asaas;
 
-    public function __construct(?BladeViewRenderer $renderer = null, ?string $baseDir = null)
-    {
+    public function __construct(
+        ?BladeViewRenderer $renderer = null,
+        ?string $baseDir = null,
+        ?DoacaoCampanhaService $doacoes = null,
+        ?AsaasClient $asaas = null
+    ) {
+        $this->doacoes = $doacoes;
+        $this->asaas = $asaas;
         $this->baseDir = $baseDir ?? dirname(__DIR__, 2);
         
         $viewsPath = "{$this->baseDir}/views";
@@ -51,6 +62,7 @@ final class PageController
         echo $this->renderer->render('pages.home', [
             'agenda' => $agenda,
             'currentRoute' => '/',
+            'campanha' => $this->campanhaCentro(),
         ]);
     }
 
@@ -84,7 +96,34 @@ final class PageController
         header('Content-Type: text/html; charset=utf-8');
         echo $this->renderer->render('pages.acao-social', [
             'currentRoute' => '/acao-social',
+            'campanha' => $this->campanhaCentro(),
         ]);
+    }
+
+    /**
+     * Situação da campanha do Centro Educacional para a chamada na home e em Ação Social (Spec 27, 6.7).
+     * Uma falha nos dados da campanha tira a barra, mas nunca derruba a página.
+     *
+     * @return array{situacao: string, total: array{meta: int, creditado: int, percentual: int}|null}
+     */
+    private function campanhaCentro(): array
+    {
+        try {
+            $progresso = ($this->doacoes ?? new DoacaoCampanhaService())->progresso();
+        } catch (RuntimeException) {
+            return ['situacao' => 'indisponivel', 'total' => null];
+        }
+
+        $asaas = $this->asaas ?? new AsaasClient();
+
+        return [
+            'situacao' => match (true) {
+                $progresso['meta_atingida'] => 'meta_atingida',
+                $asaas->configurado() && !$asaas->ambienteDeTeste() => 'aberta',
+                default => 'em_breve',
+            },
+            'total' => $progresso['total'],
+        ];
     }
 
     /**

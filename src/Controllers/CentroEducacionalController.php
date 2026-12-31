@@ -8,6 +8,7 @@ use App\Services\AsaasClient;
 use App\Services\BladeViewRenderer;
 use App\Services\CobrancaCampanhaService;
 use App\Services\DoacaoCampanhaService;
+use App\Services\LimiteDoacoes;
 use RuntimeException;
 
 /**
@@ -37,12 +38,17 @@ final class CentroEducacionalController
     public function __construct(
         ?AsaasClient $asaas = null,
         ?DoacaoCampanhaService $doacoes = null,
-        ?BladeViewRenderer $renderer = null
+        ?BladeViewRenderer $renderer = null,
+        ?LimiteDoacoes $limite = null
     ) {
         $baseDir = dirname(__DIR__, 2);
         $this->asaas = $asaas ?? new AsaasClient();
         $this->doacoes = $doacoes ?? new DoacaoCampanhaService();
-        $this->cobrancas = new CobrancaCampanhaService($this->asaas, $this->doacoes);
+        $this->cobrancas = new CobrancaCampanhaService(
+            $this->asaas,
+            $this->doacoes,
+            limite: $limite ?? new LimiteDoacoes()
+        );
         $this->renderer = $renderer ?? new BladeViewRenderer(
             "{$baseDir}/views",
             "{$baseDir}/storage/cache/views"
@@ -87,7 +93,8 @@ final class CentroEducacionalController
                 $centavos ?? 0,
                 $campos['email'],
                 $campos['cpf_cnpj'],
-                mb_substr($campos['nome'], 0, 100)
+                mb_substr($campos['nome'], 0, 100),
+                LimiteDoacoes::visitante($_SERVER)
             );
         } catch (RuntimeException) {
             return $this->mostrarCampanha(503, ['geral' => self::ERRO_INDISPONIVEL], $old);
@@ -106,7 +113,13 @@ final class CentroEducacionalController
             $erros['valor'] = 'Informe o valor em reais, por exemplo 50 ou 50,00.';
         }
 
-        return $this->mostrarCampanha(isset($erros['geral']) ? 503 : 422, $erros, $old);
+        $status = match (true) {
+            $resultado['limite_excedido'] ?? false => 429,
+            isset($erros['geral']) => 503,
+            default => 422,
+        };
+
+        return $this->mostrarCampanha($status, $erros, $old);
     }
 
     /**

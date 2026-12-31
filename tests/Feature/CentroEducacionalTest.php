@@ -8,6 +8,7 @@ use App\Controllers\CentroEducacionalController;
 use App\Services\AsaasClient;
 use App\Services\AsaasWebhookService;
 use App\Services\DoacaoCampanhaService;
+use App\Services\LimiteDoacoes;
 use DOMDocument;
 use DOMXPath;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -44,7 +45,7 @@ final class CentroEducacionalTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (['', '.lock', '.tmp'] as $sufixo) {
+        foreach (['', '.lock', '.tmp', '.limite'] as $sufixo) {
             if (file_exists($this->arquivo . $sufixo)) {
                 unlink($this->arquivo . $sufixo);
             }
@@ -249,6 +250,26 @@ final class CentroEducacionalTest extends TestCase
         $this->assertCount(1, $this->registradas());
     }
 
+    public function testLimiteDePedidosResponde429SemChamarOAsaas(): void
+    {
+        for ($i = 0; $i < 25; $i++) {
+            $this->doar(['valor' => 'dez']); // erro de digitação não conta
+        }
+        for ($i = 1; $i < LimiteDoacoes::POR_VISITANTE; $i++) {
+            $this->limite()->permitir(LimiteDoacoes::visitante($_SERVER));
+        }
+        $this->assertSame(303, $this->doar()[0]); // o último permitido
+        $chamadas = count($this->chamadas);
+
+        [$status, $html] = $this->doar();
+        $this->assertSame(429, $status);
+        $this->assertStringContainsString('Muitos pedidos de PIX em pouco tempo', $html);
+        $this->assertStringContainsString('doador@example.com', $html);
+        $this->assertStringNotContainsString(self::CPF, $html);
+        $this->assertCount($chamadas, $this->chamadas);
+        $this->assertCount(1, $this->registradas());
+    }
+
     public function testDoacaoInexistenteResponde404(): void
     {
         $this->assertSame(404, $this->pix('abc123')[0]);
@@ -340,7 +361,12 @@ final class CentroEducacionalTest extends TestCase
             })];
         };
 
-        return new CentroEducacionalController(new AsaasClient($chave, $url, $transporte), $this->doacoes);
+        return new CentroEducacionalController(new AsaasClient($chave, $url, $transporte), $this->doacoes, null, $this->limite());
+    }
+
+    private function limite(): LimiteDoacoes
+    {
+        return new LimiteDoacoes($this->arquivo . '.limite');
     }
 
     /** @return array{int, string} */

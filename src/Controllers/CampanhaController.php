@@ -23,7 +23,7 @@ abstract class CampanhaController
     protected const DESTINO_PADRAO = '';
 
     /** Ação "Doação" do Google Ads (AW-.../rótulo). Vazia, nada é enviado */
-    private const CONVERSAO_ADS = '';
+    private const CONVERSAO_ADS = 'AW-18472451188/UOgUCNKm-dgdEPT4rOhE';
 
     private const ERRO_INDISPONIVEL = 'A campanha está indisponível no momento. Tente novamente em alguns minutos.';
 

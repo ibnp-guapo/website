@@ -284,6 +284,26 @@ final class CestasBasicasTest extends TestCase
         $this->assertStringNotContainsString($enviaDoacao, $renderizar(['send_to' => ''] + $dados));
     }
 
+    public function testConversaoSoDisparaQuandoODinheiroEntraEmProducao(): void
+    {
+        $rotulo = 'UOgUCNKm-dgdEPT4rOhE';
+        $this->doar();
+        $id = $this->registradas()[0]['id'];
+        $this->assertStringNotContainsString($rotulo, $this->abrir()[1] . $this->pix($id)[1]);
+
+        $this->webhook('evt_1', 'PAYMENT_RECEIVED', 'pay_1', 65.01);
+        $pago = $this->pix($id)[1];
+        $this->assertSame(1, substr_count($pago, $rotulo));
+        $this->assertStringContainsString($id, $pago);
+        $this->assertStringContainsString('BRL', $pago);
+
+        $teste = $this->capturar(fn (): int => $this->controller(self::CHAVE, 'https://api-sandbox.asaas.com/v3')->pix($id))[1];
+        $this->assertStringNotContainsString($rotulo, $teste);
+
+        $this->webhook('evt_2', 'PAYMENT_REFUNDED', 'pay_1', 65.01);
+        $this->assertStringNotContainsString($rotulo, $this->pix($id)[1]);
+    }
+
     /** @return array{int, int} creditado no Centro Educacional e nas cestas */
     private function creditados(): array
     {

@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibnpguapo.org.br/schemas/centro-educacional.schema.json",
+  "title": "Campanha de doação do Centro Educacional",
+  "description": "Matriz ambiente x material da Spec 27. O schema fixa a ordem canônica e as metas dos ambientes; a soma das células é conferida por scripts/validate_centro_educacional.py.",
+  "type": "object",
+  "required": [ "id", "nome", "fonte", "metaCentavos", "materiais", "ambientes" ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "const": "centro-educacional" },
+    "nome": { "type": "string", "minLength": 1 },
+    "fonte": { "type": "string", "minLength": 1 },
+    "metaCentavos": { "const": 3583121 },
+    "materiais": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "prefixItems": [
+        {
+          "allOf": [
+            { "$ref": "#/$defs/material" }
+          ],
+          "properties": {
+            "id": { "const": "porcelanato" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/material" }
+          ],
+          "properties": {
+            "id": { "const": "argamassa" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/material" }
+          ],
+          "properties": {
+            "id": { "const": "rejunte" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/material" }
+          ],
+          "properties": {
+            "id": { "const": "selador" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/material" }
+          ],
+          "properties": {
+            "id": { "const": "tinta" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/material" }
+          ],
+          "properties": {
+            "id": { "const": "kit-porta" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/material" }
+          ],
+          "properties": {
+            "id": { "const": "esmalte" }
+          }
+        }
+      ],
+      "items": false
+    },
+    "ambientes": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "prefixItems": [
+        {
+          "allOf": [
+            { "$ref": "#/$defs/ambiente" }
+          ],
+          "properties": {
+            "id": { "const": "hall" },
+            "metaCentavos": { "const": 242282 },
+            "itens": { "$ref": "#/$defs/itensHall" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/ambiente" }
+          ],
+          "properties": {
+            "id": { "const": "recepcao" },
+            "metaCentavos": { "const": 439254 },
+            "itens": { "$ref": "#/$defs/itensSala" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/ambiente" }
+          ],
+          "properties": {
+            "id": { "const": "sala-maior-1" },
+            "metaCentavos": { "const": 439254 },
+            "itens": { "$ref": "#/$defs/itensSala" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/ambiente" }
+          ],
+          "properties": {
+            "id": { "const": "sala-maior-2" },
+            "metaCentavos": { "const": 439254 },
+            "itens": { "$ref": "#/$defs/itensSala" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/ambiente" }
+          ],
+          "properties": {
+            "id": { "const": "sala-maior-3" },
+            "metaCentavos": { "const": 439254 },
+            "itens": { "$ref": "#/$defs/itensSala" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/ambiente" }
+          ],
+          "properties": {
+            "id": { "const": "sala-maior-4" },
+            "metaCentavos": { "const": 439254 },
+            "itens": { "$ref": "#/$defs/itensSala" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/ambiente" }
+          ],
+          "properties": {
+            "id": { "const": "sala-menor-1" },
+            "metaCentavos": { "const": 381523 },
+            "itens": { "$ref": "#/$defs/itensSala" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/ambiente" }
+          ],
+          "properties": {
+            "id": { "const": "sala-menor-2" },
+            "metaCentavos": { "const": 381523 },
+            "itens": { "$ref": "#/$defs/itensSala" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/ambiente" }
+          ],
+          "properties": {
+            "id": { "const": "sala-menor-3" },
+            "metaCentavos": { "const": 381523 },
+            "itens": { "$ref": "#/$defs/itensSala" }
+          }
+        }
+      ],
+      "items": false
+    }
+  },
+  "$defs": {
+    "material": {
+      "type": "object",
+      "required": [ "id", "nome", "unidade", "precoCentavos" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [ "porcelanato", "argamassa", "rejunte", "selador", "tinta", "kit-porta", "esmalte" ]
+        },
+        "nome": { "type": "string", "minLength": 1 },
+        "unidade": { "type": "string", "minLength": 1 },
+        "precoCentavos": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "ambiente": {
+      "type": "object",
+      "required": [ "id", "nome", "metaCentavos", "itens" ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "nome": { "type": "string", "minLength": 1 },
+        "metaCentavos": { "type": "integer", "minimum": 1 },
+        "itens": { "type": "array" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": [ "material", "quantidade", "metaCentavos" ],
+      "additionalProperties": false,
+      "properties": {
+        "material": {
+          "enum": [ "porcelanato", "argamassa", "rejunte", "selador", "tinta", "kit-porta", "esmalte" ]
+        },
+        "quantidade": { "type": "number", "exclusiveMinimum": 0 },
+        "metaCentavos": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "itensHall": {
+      "description": "O Hall não leva porta nem esmalte.",
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "porcelanato" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "argamassa" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "rejunte" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "selador" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "tinta" }
+          }
+        }
+      ],
+      "items": false
+    },
+    "itensSala": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "prefixItems": [
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "porcelanato" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "argamassa" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "rejunte" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "selador" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "tinta" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "kit-porta" }
+          }
+        },
+        {
+          "allOf": [
+            { "$ref": "#/$defs/item" }
+          ],
+          "properties": {
+            "material": { "const": "esmalte" }
+          }
+        }
+      ],
+      "items": false
+    }
+  }
+}

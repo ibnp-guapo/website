@@ -1,0 +1,141 @@
+{
+  "id": "centro-educacional",
+  "nome": "Centro Educacional",
+  "fonte": "Orçamento de material de 23/12/2026, com preços de referência SINAPI de 10/2026",
+  "metaCentavos": 3583121,
+  "materiais": [
+    { "id": "porcelanato", "nome": "Porcelanato", "unidade": "m²", "precoCentavos": 5728 },
+    { "id": "argamassa", "nome": "Argamassa", "unidade": "saco de 20 kg", "precoCentavos": 4300 },
+    { "id": "rejunte", "nome": "Rejunte", "unidade": "kg", "precoCentavos": 411 },
+    { "id": "selador", "nome": "Selador", "unidade": "L", "precoCentavos": 1128 },
+    { "id": "tinta", "nome": "Tinta", "unidade": "L", "precoCentavos": 3196 },
+    { "id": "kit-porta", "nome": "Kit de porta", "unidade": "kit", "precoCentavos": 67574 },
+    { "id": "esmalte", "nome": "Esmalte", "unidade": "L", "precoCentavos": 4408 }
+  ],
+  "ambientes": [
+    {
+      "id": "hall",
+      "nome": "Hall",
+      "metaCentavos": 242282,
+      "itens": [
+        { "material": "porcelanato", "quantidade": 26, "metaCentavos": 148928 },
+        { "material": "argamassa", "quantidade": 10, "metaCentavos": 43000 },
+        { "material": "rejunte", "quantidade": 4.5, "metaCentavos": 1850 },
+        { "material": "selador", "quantidade": 9, "metaCentavos": 10152 },
+        { "material": "tinta", "quantidade": 12, "metaCentavos": 38352 }
+      ]
+    },
+    {
+      "id": "recepcao",
+      "nome": "Recepção",
+      "metaCentavos": 439254,
+      "itens": [
+        { "material": "porcelanato", "quantidade": 41, "metaCentavos": 234848 },
+        { "material": "argamassa", "quantidade": 16, "metaCentavos": 68800 },
+        { "material": "rejunte", "quantidade": 7, "metaCentavos": 2877 },
+        { "material": "selador", "quantidade": 11.5, "metaCentavos": 12972 },
+        { "material": "tinta", "quantidade": 15.5, "metaCentavos": 49538 },
+        { "material": "kit-porta", "quantidade": 1, "metaCentavos": 67574 },
+        { "material": "esmalte", "quantidade": 0.6, "metaCentavos": 2645 }
+      ]
+    },
+    {
+      "id": "sala-maior-1",
+      "nome": "Sala maior 1",
+      "metaCentavos": 439254,
+      "itens": [
+        { "material": "porcelanato", "quantidade": 41, "metaCentavos": 234848 },
+        { "material": "argamassa", "quantidade": 16, "metaCentavos": 68800 },
+        { "material": "rejunte", "quantidade": 7, "metaCentavos": 2877 },
+        { "material": "selador", "quantidade": 11.5, "metaCentavos": 12972 },
+        { "material": "tinta", "quantidade": 15.5, "metaCentavos": 49538 },
+        { "material": "kit-porta", "quantidade": 1, "metaCentavos": 67574 },
+        { "material": "esmalte", "quantidade": 0.6, "metaCentavos": 2645 }
+      ]
+    },
+    {
+      "id": "sala-maior-2",
+      "nome": "Sala maior 2",
+      "metaCentavos": 439254,
+      "itens": [
+        { "material": "porcelanato", "quantidade": 41, "metaCentavos": 234848 },
+        { "material": "argamassa", "quantidade": 16, "metaCentavos": 68800 },
+        { "material": "rejunte", "quantidade": 7, "metaCentavos": 2877 },
+        { "material": "selador", "quantidade": 11.5, "metaCentavos": 12972 },
+        { "material": "tinta", "quantidade": 15.5, "metaCentavos": 49538 },
+        { "material": "kit-porta", "quantidade": 1, "metaCentavos": 67574 },
+        { "material": "esmalte", "quantidade": 0.6, "metaCentavos": 2645 }
+      ]
+    },
+    {
+      "id": "sala-maior-3",
+      "nome": "Sala maior 3",
+      "metaCentavos": 439254,
+      "itens": [
+        { "material": "porcelanato", "quantidade": 41, "metaCentavos": 234848 },
+        { "material": "argamassa", "quantidade": 16, "metaCentavos": 68800 },
+        { "material": "rejunte", "quantidade": 7, "metaCentavos": 2877 },
+        { "material": "selador", "quantidade": 11.5, "metaCentavos": 12972 },
+        { "material": "tinta", "quantidade": 15.5, "metaCentavos": 49538 },
+        { "material": "kit-porta", "quantidade": 1, "metaCentavos": 67574 },
+        { "material": "esmalte", "quantidade": 0.6, "metaCentavos": 2645 }
+      ]
+    },
+    {
+      "id": "sala-maior-4",
+      "nome": "Sala maior 4",
+      "metaCentavos": 439254,
+      "itens": [
+        { "material": "porcelanato", "quantidade": 41, "metaCentavos": 234848 },
+        { "material": "argamassa", "quantidade": 16, "metaCentavos": 68800 },
+        { "material": "rejunte", "quantidade": 7, "metaCentavos": 2877 },
+        { "material": "selador", "quantidade": 11.5, "metaCentavos": 12972 },
+        { "material": "tinta", "quantidade": 15.5, "metaCentavos": 49538 },
+        { "material": "kit-porta", "quantidade": 1, "metaCentavos": 67574 },
+        { "material": "esmalte", "quantidade": 0.6, "metaCentavos": 2645 }
+      ]
+    },
+    {
+      "id": "sala-menor-1",
+      "nome": "Sala menor 1",
+      "metaCentavos": 381523,
+      "itens": [
+        { "material": "porcelanato", "quantidade": 34, "metaCentavos": 194752 },
+        { "material": "argamassa", "quantidade": 13, "metaCentavos": 55900 },
+        { "material": "rejunte", "quantidade": 6, "metaCentavos": 2466 },
+        { "material": "selador", "quantidade": 10.5, "metaCentavos": 11844 },
+        { "material": "tinta", "quantidade": 14.5, "metaCentavos": 46342 },
+        { "material": "kit-porta", "quantidade": 1, "metaCentavos": 67574 },
+        { "material": "esmalte", "quantidade": 0.6, "metaCentavos": 2645 }
+      ]
+    },
+    {
+      "id": "sala-menor-2",
+      "nome": "Sala menor 2",
+      "metaCentavos": 381523,
+      "itens": [
+        { "material": "porcelanato", "quantidade": 34, "metaCentavos": 194752 },
+        { "material": "argamassa", "quantidade": 13, "metaCentavos": 55900 },
+        { "material": "rejunte", "quantidade": 6, "metaCentavos": 2466 },
+        { "material": "selador", "quantidade": 10.5, "metaCentavos": 11844 },
+        { "material": "tinta", "quantidade": 14.5, "metaCentavos": 46342 },
+        { "material": "kit-porta", "quantidade": 1, "metaCentavos": 67574 },
+        { "material": "esmalte", "quantidade": 0.6, "metaCentavos": 2645 }
+      ]
+    },
+    {
+      "id": "sala-menor-3",
+      "nome": "Sala menor 3",
+      "metaCentavos": 381523,
+      "itens": [
+        { "material": "porcelanato", "quantidade": 34, "metaCentavos": 194752 },
+        { "material": "argamassa", "quantidade": 13, "metaCentavos": 55900 },
+        { "material": "rejunte", "quantidade": 6, "metaCentavos": 2466 },
+        { "material": "selador", "quantidade": 10.5, "metaCentavos": 11844 },
+        { "material": "tinta", "quantidade": 14.5, "metaCentavos": 46342 },
+        { "material": "kit-porta", "quantidade": 1, "metaCentavos": 67574 },
+        { "material": "esmalte", "quantidade": 0.6, "metaCentavos": 2645 }
+      ]
+    }
+  ]
+}

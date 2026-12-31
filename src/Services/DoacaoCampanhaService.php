@@ -174,6 +174,20 @@ final class DoacaoCampanhaService
     }
 
     /**
+     * Indica se existe uma cobrança pendente desta campanha para o payment_id informado.
+     */
+    public function existeCobrancaPendente(string $asaasPaymentId): bool
+    {
+        foreach ($this->ler()['doacoes'] as $doacao) {
+            if ($doacao['asaas_payment_id'] === $asaasPaymentId && $doacao['estado'] === self::PENDENTE) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Barras da campanha, sobra e indicação de meta atingida. Não expõe doações individuais.
      *
      * @return array<string, mixed>

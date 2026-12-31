@@ -55,6 +55,17 @@ final class RateioCampanha
         };
     }
 
+    public function nomeDestino(string $tipo, string $id): string
+    {
+        return match ($tipo) {
+            self::DESTINO_MATERIAL => $this->materiais[$id]
+                ?? throw new InvalidArgumentException("Destino de doação inexistente: {$tipo}/{$id}."),
+            self::DESTINO_SALA => $this->ambientes[$id]
+                ?? throw new InvalidArgumentException("Destino de doação inexistente: {$tipo}/{$id}."),
+            default => throw new InvalidArgumentException("Destino de doação inexistente: {$tipo}/{$id}."),
+        };
+    }
+
     /**
      * Distribui um valor pelas células em falta.
      *

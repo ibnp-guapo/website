@@ -39,6 +39,10 @@ jobs:
         run: |
           python scripts/validate_cestas_basicas.py
 
+      - name: Validar Adoção Missionária (JSON Schema)
+        run: |
+          python scripts/validate_adocao_missionaria.py
+
   validate-php:
     name: Validar PHP & Composer
     runs-on: ubuntu-latest

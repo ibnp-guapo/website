@@ -164,6 +164,23 @@ $router->get('/cestas-basicas/pix/([a-f0-9]+)/situacao', function (string $id): 
     (new \App\Controllers\CestasBasicasController())->situacao($id);
 });
 
+// Rota 15: Adoção missionária do Centro Educacional, com doação mensal (Spec 29)
+$router->get('/adocao-missionaria', function (): void {
+    (new \App\Controllers\AdocaoMissionariaController())->index();
+});
+$router->post('/adocao-missionaria/adotar', function (): void {
+    (new \App\Controllers\AdocaoMissionariaController())->adotar($_POST);
+});
+$router->get('/adocao-missionaria/adotar', function (): void {
+    header('Location: /adocao-missionaria', true, 302);
+});
+$router->get('/adocao-missionaria/([a-f0-9]{16})', function (string $id): void {
+    (new \App\Controllers\AdocaoMissionariaController())->situacao($id);
+});
+$router->get('/adocao-missionaria/([a-f0-9]{16})/situacao', function (string $id): void {
+    (new \App\Controllers\AdocaoMissionariaController())->consulta($id);
+});
+
 // Tratamento 404 (Not Found)
 $router->set404(function () use ($pageController): void {
     $pageController->notFound();

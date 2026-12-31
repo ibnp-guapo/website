@@ -1,4 +1,5 @@
-{{-- E-mail, CPF/CNPJ, nome e envio, no formulário das campanhas. Usa $campo, $borda, $botao, $erros e $old da página --}}
+{{-- E-mail, CPF/CNPJ, nome e envio, no formulário das campanhas. Usa $campo, $borda, $botao, $erros e $old da página.
+     Opcionais: $rotuloEnvio, $rotuloNome e $avisoDados --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
     <div class="space-y-2">
         <label for="email" class="block text-sm font-bold text-on-surface">E-mail</label>
@@ -11,7 +12,7 @@
         @if (isset($erros['cpf_cnpj']))<p id="erro-cpf_cnpj" class="text-sm font-semibold text-error">{{ $erros['cpf_cnpj'] }}</p>@endif
     </div>
     <div class="space-y-2 sm:col-span-2">
-        <label for="nome" class="block text-sm font-bold text-on-surface">Nome (opcional)</label>
+        <label for="nome" class="block text-sm font-bold text-on-surface">{{ $rotuloNome ?? 'Nome (opcional)' }}</label>
         <input type="text" id="nome" name="nome" value="{{ $old['nome'] ?? '' }}" maxlength="100" autocomplete="name" class="{{ $campo }} {{ $borda('nome') }}">
     </div>
 </div>
@@ -23,7 +24,7 @@
 
 <div class="space-y-3">
     <button type="submit" class="{{ $botao }} w-full bg-primary text-on-primary hover:bg-on-primary-fixed-variant disabled:opacity-60 focus-visible:outline-primary">
-        <span data-rotulo>Doar com PIX</span>
+        <span data-rotulo>{{ $rotuloEnvio ?? 'Doar com PIX' }}</span>
     </button>
-    <p class="text-sm text-on-surface-variant">Seus dados servem para identificar o pagador na cobrança PIX. Eles são enviados ao Asaas, a empresa que processa o pagamento, e não ficam gravados neste site.</p>
+    <p class="text-sm text-on-surface-variant">{{ $avisoDados ?? 'Seus dados servem para identificar o pagador na cobrança PIX. Eles são enviados ao Asaas, a empresa que processa o pagamento, e não ficam gravados neste site.' }}</p>
 </div>

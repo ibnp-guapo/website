@@ -30,15 +30,7 @@
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-on-surface">Pague {{ $valor }} com PIX</h1>
                 <p class="text-on-surface-variant">No aplicativo do seu banco, leia o QR Code ou cole o código PIX.</p>
                 <img src="data:image/png;base64,{{ $qrCode['encodedImage'] }}" alt="QR Code PIX da doação de {{ $valor }}" width="256" height="256" class="mx-auto w-64 h-64 object-contain bg-white">
-                <div class="space-y-3 text-left">
-                    <label for="codigo-pix" class="block text-sm font-bold text-on-surface">Código PIX copia-e-cola</label>
-                    <textarea id="codigo-pix" readonly rows="4" class="w-full px-4 py-3 rounded-xl border border-outline bg-surface-cream-light text-on-surface text-sm break-all focus:outline-none focus:ring-2 focus:ring-primary">{{ $qrCode['payload'] }}</textarea>
-                    <button type="button" id="copiar-pix" class="{{ $botao }} bg-primary text-on-primary hover:bg-on-primary-fixed-variant">
-                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">content_copy</span>
-                        Copiar código PIX
-                    </button>
-                    <p id="aviso-copia" role="status" class="text-sm font-semibold text-on-surface text-center"></p>
-                </div>
+                @include('components.pix-copiar', ['codigo' => $qrCode['payload']])
                 @if ($validade)
                     <p class="text-sm text-text-muted">Código válido até {{ $validade }}.</p>
                 @endif
@@ -56,48 +48,6 @@
     @endif
 
     @if ($estado === 'pendente')
-        <script>
-            // Confere o pagamento a cada 5 segundos, por até 30 minutos, só com a página à vista
-            (function () {
-                var restantes = 360;
-                var consultando = false;
-                function conferir() {
-                    if (document.hidden || consultando || restantes <= 0) { return; }
-                    restantes--;
-                    consultando = true;
-                    fetch('{{ $rota }}/pix/{{ $id }}/situacao', { cache: 'no-store' })
-                        .then(function (r) { return r.json(); })
-                        .then(function (d) { if (d.pendente === false) { location.reload(); } })
-                        .catch(function () {})
-                        .then(function () { consultando = false; });
-                }
-                setInterval(conferir, 5000);
-                document.addEventListener('visibilitychange', conferir);
-            })();
-        </script>
+        @include('components.espera-pagamento', ['consulta' => "{$rota}/pix/{$id}/situacao"])
     @endif
-
-    <script>
-        (function () {
-            var botao = document.getElementById('copiar-pix');
-            if (!botao) { return; }
-            var codigo = document.getElementById('codigo-pix');
-            var aviso = document.getElementById('aviso-copia');
-            botao.addEventListener('click', function () {
-                function copiado() { aviso.textContent = 'Código copiado. Agora cole no aplicativo do seu banco.'; }
-                function manual() {
-                    codigo.focus();
-                    codigo.select();
-                    var ok = false;
-                    try { ok = document.execCommand('copy'); } catch (e) {}
-                    if (ok) { copiado(); } else { aviso.textContent = 'Não foi possível copiar sozinho. Selecione o código e copie.'; }
-                }
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(codigo.value).then(copiado, manual);
-                } else {
-                    manual();
-                }
-            });
-        })();
-    </script>
 @endsection

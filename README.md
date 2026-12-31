@@ -79,3 +79,4 @@ O desenvolvimento deste portal segue a metodologia **Spec-Driven Development (SD
 - [x] [SPEC 26: Remoção da Escola Social de Guapó (projeto inexistente)](docs/specs/26-remocao-escola-social.md)
 - [ ] [SPEC 27: Campanhas de Doação do Centro Educacional com Asaas](docs/specs/27-campanhas-doacao-centro-educacional-asaas.md) (Epic #18, Issue #19)
 - [x] [SPEC 28: Campanha Contínua de Cestas Básicas](docs/specs/28-campanha-cestas-basicas.md)
+- [x] [SPEC 29: Adoção Missionária do Centro Educacional (doação mensal)](docs/specs/29-adocao-missionaria.md)

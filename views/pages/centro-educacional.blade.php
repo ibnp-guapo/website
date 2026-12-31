@@ -114,6 +114,7 @@
                         <li class="flex gap-3"><span class="material-symbols-outlined text-primary" aria-hidden="true">format_paint</span><span><strong>Falta:</strong> piso, pintura e portas.</span></li>
                     </ul>
                     <p class="text-on-surface-variant">A meta cobre só o material de 9 ambientes. A mão de obra e o frete não estão incluídos. Se a arrecadação passar da meta, o valor a mais será usado na mesma obra.</p>
+                    <p class="text-on-surface">Prefere ajudar todo mês? <a href="/adocao-missionaria" class="font-bold text-primary underline">Conheça a adoção missionária</a></p>
                     <p class="text-on-surface-variant">A campanha é da Igreja Batista Nacional da Paz de Guapó, organização religiosa sem fins lucrativos, fundada em 1999, CNPJ 02.930.019/0001-62. Como igreja, tem imunidade tributária (Constituição, art. 150, VI, b). <a href="/sobre" class="font-bold text-primary underline">Conheça a igreja</a></p>
                 </div>
             </div>

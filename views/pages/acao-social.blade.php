@@ -34,6 +34,8 @@
 
     @include('components.campanha-centro')
 
+    @include('components.campanha-adocao')
+
     @include('components.campanha-cestas')
 
     <!-- Resumo de Pilares Estruturantes -->

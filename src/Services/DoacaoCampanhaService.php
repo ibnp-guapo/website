@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Services;
 
 use InvalidArgumentException;
-use RuntimeException;
 
 /**
  * Registro das doações de uma campanha (Spec 27, seções 4 e 6, e Spec 28).
@@ -24,12 +23,16 @@ final class DoacaoCampanhaService
     /** Muda quando a ordem do rateio muda: 2 = do material mais barato para o mais caro */
     private const VERSAO_RATEIO = 2;
 
-    private string $arquivo;
+    private ArquivoTravado $arquivo;
     private Rateio $rateio;
 
     public function __construct(?string $arquivo = null, ?Rateio $rateio = null)
     {
-        $this->arquivo = $arquivo ?? dirname(__DIR__, 2) . '/storage/data/doacoes_centro_educacional.json';
+        $this->arquivo = new ArquivoTravado(
+            $arquivo ?? dirname(__DIR__, 2) . '/storage/data/doacoes_centro_educacional.json',
+            ['rateio' => self::VERSAO_RATEIO, 'doacoes' => [], 'eventos' => []],
+            $this->atualizarRateio(...)
+        );
         $this->rateio = $rateio ?? RateioCampanha::carregar();
     }
 
@@ -72,7 +75,7 @@ final class DoacaoCampanhaService
             'criado_em' => date('c'),
         ];
 
-        $this->alterar(function (array &$dados) use ($doacao): bool {
+        $this->arquivo->alterar(function (array &$dados) use ($doacao): bool {
             foreach ($dados['doacoes'] as $existente) {
                 if ($existente['id'] === $doacao['id'] || $existente['asaas_payment_id'] === $doacao['asaas_payment_id']) {
                     throw new InvalidArgumentException('Doação ou cobrança já registrada.');
@@ -189,7 +192,7 @@ final class DoacaoCampanhaService
      */
     public function buscar(string $id): ?array
     {
-        foreach ($this->ler()['doacoes'] as $doacao) {
+        foreach ($this->arquivo->ler()['doacoes'] as $doacao) {
             if ($doacao['id'] === $id) {
                 return $doacao;
             }
@@ -203,7 +206,7 @@ final class DoacaoCampanhaService
      */
     public function existeCobrancaPendente(string $asaasPaymentId): bool
     {
-        foreach ($this->ler()['doacoes'] as $doacao) {
+        foreach ($this->arquivo->ler()['doacoes'] as $doacao) {
             if ($doacao['asaas_payment_id'] === $asaasPaymentId && $doacao['estado'] === self::PENDENTE) {
                 return true;
             }
@@ -219,7 +222,7 @@ final class DoacaoCampanhaService
      */
     public function progresso(): array
     {
-        $doacoes = $this->ler()['doacoes'];
+        $doacoes = $this->arquivo->ler()['doacoes'];
         $progresso = $this->rateio->progresso($this->creditos($doacoes));
 
         return $progresso + [
@@ -235,7 +238,7 @@ final class DoacaoCampanhaService
      */
     private function processarEvento(string $eventoId, string $asaasPaymentId, callable $aplicar): bool
     {
-        return $this->alterar(function (array &$dados) use ($eventoId, $asaasPaymentId, $aplicar): ?bool {
+        return $this->arquivo->alterar(function (array &$dados) use ($eventoId, $asaasPaymentId, $aplicar): ?bool {
             $indice = array_search($asaasPaymentId, array_column($dados['doacoes'], 'asaas_payment_id'), true);
             if ($indice === false || in_array($eventoId, $dados['eventos'], true)) {
                 return null;
@@ -255,78 +258,6 @@ final class DoacaoCampanhaService
     private function creditos(array $doacoes): array
     {
         return array_merge(...array_column($doacoes, 'alocacao'));
-    }
-
-    /**
-     * Lê, altera e grava sob trava exclusiva. Se $alteracao devolver null, nada é gravado.
-     */
-    private function alterar(callable $alteracao): ?bool
-    {
-        return $this->comTrava(LOCK_EX, function () use ($alteracao): ?bool {
-            $dados = $this->decodificar();
-            $resultado = $alteracao($dados);
-
-            if ($resultado !== null) {
-                $this->gravar($dados);
-            }
-
-            return $resultado;
-        });
-    }
-
-    /**
-     * @return array{doacoes: list<array<string, mixed>>, eventos: list<string>}
-     */
-    private function ler(): array
-    {
-        if (!file_exists($this->arquivo)) {
-            return ['doacoes' => [], 'eventos' => []];
-        }
-
-        return $this->comTrava(LOCK_SH, fn (): array => $this->decodificar());
-    }
-
-    /**
-     * A trava fica em um arquivo próprio porque o de dados é substituído a cada gravação.
-     */
-    private function comTrava(int $modo, callable $acao): mixed
-    {
-        $dir = dirname($this->arquivo);
-        if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
-            throw new RuntimeException('Não foi possível criar a pasta das doações.');
-        }
-
-        $trava = @fopen($this->arquivo . '.lock', 'c');
-        if ($trava === false || !flock($trava, $modo)) {
-            throw new RuntimeException('Não foi possível travar o arquivo de doações.');
-        }
-
-        try {
-            return $acao();
-        } finally {
-            flock($trava, LOCK_UN);
-            fclose($trava);
-        }
-    }
-
-    /**
-     * Um arquivo ilegível interrompe a operação: nunca é tratado como vazio.
-     *
-     * @return array{doacoes: list<array<string, mixed>>, eventos: list<string>}
-     */
-    private function decodificar(): array
-    {
-        clearstatcache(true, $this->arquivo);
-        if (!file_exists($this->arquivo)) {
-            return ['rateio' => self::VERSAO_RATEIO, 'doacoes' => [], 'eventos' => []];
-        }
-
-        $dados = json_decode((string) file_get_contents($this->arquivo), true);
-        if (!is_array($dados) || !is_array($dados['doacoes'] ?? null) || !is_array($dados['eventos'] ?? null)) {
-            throw new RuntimeException('Arquivo de doações ilegível. Nada foi alterado.');
-        }
-
-        return $this->atualizarRateio($dados);
     }
 
     /**
@@ -355,20 +286,5 @@ final class DoacaoCampanhaService
         unset($doacao);
 
         return ['rateio' => self::VERSAO_RATEIO] + $dados;
-    }
-
-    /**
-     * Grava em arquivo temporário e troca de uma vez, para uma queda no meio não corromper os dados.
-     *
-     * @param array<string, mixed> $dados
-     */
-    private function gravar(array $dados): void
-    {
-        $json = json_encode($dados, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-        $temporario = $this->arquivo . '.tmp';
-
-        if (@file_put_contents($temporario, $json) !== strlen($json) || !@rename($temporario, $this->arquivo)) {
-            throw new RuntimeException('Não foi possível gravar as doações.');
-        }
     }
 }

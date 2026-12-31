@@ -12,7 +12,7 @@ use RuntimeException;
  * Processa eventos recebidos no webhook da API Asaas (Spec 27, seções 4 e 5.5).
  *
  * Somente PAYMENT_RECEIVED credita as barras (pelo netValue).
- * PAYMENT_CONFIRMED é aceito com 200 sem alterar barras.
+ * PAYMENT_CONFIRMED só conta nas adoções missionárias, por causa do cartão (Spec 29).
  * PAYMENT_REFUNDED e PAYMENT_PARTIALLY_REFUNDED desfazem o crédito correspondente.
  */
 final class AsaasWebhookService
@@ -21,17 +21,22 @@ final class AsaasWebhookService
     public const EVENTO_CONFIRMADO = 'PAYMENT_CONFIRMED';
     public const EVENTO_ESTORNADO = 'PAYMENT_REFUNDED';
     public const EVENTO_ESTORNADO_PARCIAL = 'PAYMENT_PARTIALLY_REFUNDED';
+    public const EVENTO_CONTESTADO = 'PAYMENT_CHARGEBACK_REQUESTED';
 
     /** @var list<DoacaoCampanhaService> */
     private array $campanhas;
+    private ?AdocaoService $adocoes;
     private string $webhookToken;
 
     public function __construct(
         ?DoacaoCampanhaService $doacoes = null,
         ?string $webhookToken = null,
-        ?DoacaoCampanhaService $cestas = null
+        ?DoacaoCampanhaService $cestas = null,
+        ?AdocaoService $adocoes = null
     ) {
-        $this->campanhas = $doacoes === null && $cestas === null
+        $padrao = $doacoes === null && $cestas === null && $adocoes === null;
+        $this->adocoes = $padrao ? new AdocaoService() : $adocoes;
+        $this->campanhas = $padrao
             ? [new DoacaoCampanhaService(), DoacaoCampanhaService::cestasBasicas()]
             : array_values(array_filter([$doacoes, $cestas]));
         $this->webhookToken = trim($webhookToken ?? (string) Env::get('ASAAS_WEBHOOK_TOKEN', ''));
@@ -71,6 +76,11 @@ final class AsaasWebhookService
         $evento = is_string($payload['event'] ?? null) ? trim($payload['event']) : '';
         $payment = is_array($payload['payment'] ?? null) ? $payload['payment'] : null;
         $paymentId = is_string($payment['id'] ?? null) ? trim($payment['id']) : '';
+
+        // Eventos de Checkout, assinatura e Pix Automático não trazem cobrança e não mudam as barras
+        if ($eventoId !== '' && $evento !== '' && $payment === null && !str_starts_with($evento, 'PAYMENT_')) {
+            return ['status' => 200, 'body' => ['ok' => true, 'aplicado' => false]];
+        }
 
         if ($eventoId === '' || $evento === '' || $payment === null || $paymentId === '') {
             return [
@@ -114,7 +124,10 @@ final class AsaasWebhookService
             }
 
             $liquidoCentavos = (int) round((float) $payment['netValue'] * 100);
-            $aplicado = $this->aplicarNaCampanha(static fn (DoacaoCampanhaService $d): bool => $d->creditar($eventoId, $paymentId, $liquidoCentavos));
+            $aplicado = $this->aplicarNaCampanha(
+                static fn (DoacaoCampanhaService $d): bool => $d->creditar($eventoId, $paymentId, $liquidoCentavos),
+                static fn (AdocaoService $a): bool => $a->aprovar($eventoId, $payment, $liquidoCentavos)
+            );
 
             return [
                 'status' => 200,
@@ -123,7 +136,10 @@ final class AsaasWebhookService
         }
 
         if ($evento === self::EVENTO_ESTORNADO) {
-            $aplicado = $this->aplicarNaCampanha(static fn (DoacaoCampanhaService $d): bool => $d->estornar($eventoId, $paymentId));
+            $aplicado = $this->aplicarNaCampanha(
+                static fn (DoacaoCampanhaService $d): bool => $d->estornar($eventoId, $paymentId),
+                static fn (AdocaoService $a): bool => $a->retirar($eventoId, $payment)
+            );
 
             return [
                 'status' => 200,
@@ -140,7 +156,10 @@ final class AsaasWebhookService
                 ];
             }
 
-            $aplicado = $this->aplicarNaCampanha(static fn (DoacaoCampanhaService $d): bool => $d->estornarParcial($eventoId, $paymentId, $estornadoCentavos));
+            $aplicado = $this->aplicarNaCampanha(
+                static fn (DoacaoCampanhaService $d): bool => $d->estornarParcial($eventoId, $paymentId, $estornadoCentavos),
+                static fn (AdocaoService $a): bool => $a->retirarParte($eventoId, $payment, $estornadoCentavos)
+            );
 
             return [
                 'status' => 200,
@@ -148,7 +167,20 @@ final class AsaasWebhookService
             ];
         }
 
-        // PAYMENT_CONFIRMED e demais eventos: responde 200 sem alterar barras
+        // No cartão, o dinheiro só cai semanas depois da aprovação, então a adoção conta já no PAYMENT_CONFIRMED
+        if ($evento === self::EVENTO_CONFIRMADO && is_numeric($payment['netValue'] ?? null) && (float) $payment['netValue'] >= 0) {
+            $aplicado = $this->adocoes?->aprovar($eventoId, $payment, (int) round((float) $payment['netValue'] * 100)) ?? false;
+
+            return ['status' => 200, 'body' => ['ok' => true, 'aplicado' => $aplicado]];
+        }
+
+        if ($evento === self::EVENTO_CONTESTADO) {
+            $aplicado = $this->adocoes?->retirar($eventoId, $payment, true) ?? false;
+
+            return ['status' => 200, 'body' => ['ok' => true, 'aplicado' => $aplicado]];
+        }
+
+        // Demais eventos: responde 200 sem alterar barras
         return [
             'status' => 200,
             'body' => ['ok' => true, 'aplicado' => false],
@@ -160,10 +192,18 @@ final class AsaasWebhookService
      * campanha não impede a outra, mas, se nenhuma aplicar, o erro volta para o Asaas reenviar.
      *
      * @param callable(DoacaoCampanhaService): bool $aplicar
+     * @param callable(AdocaoService): bool $aplicarNaAdocao
      */
-    private function aplicarNaCampanha(callable $aplicar): bool
+    private function aplicarNaCampanha(callable $aplicar, callable $aplicarNaAdocao): bool
     {
         $falha = null;
+        try {
+            if ($this->adocoes !== null && $aplicarNaAdocao($this->adocoes)) {
+                return true;
+            }
+        } catch (RuntimeException $e) {
+            $falha = $e;
+        }
         foreach ($this->campanhas as $campanha) {
             try {
                 if ($aplicar($campanha)) {

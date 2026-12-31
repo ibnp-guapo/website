@@ -10,6 +10,12 @@
         var enviar = form.querySelector('[type="submit"]');
         var rotulo = enviar.querySelector('[data-rotulo]');
         var antesDaPorta = null;
+        // A página pode trocar os textos do botão com data-rotulo, data-rotulo-valor e data-rotulo-espera no formulário
+        var textos = {
+            rotulo: form.dataset.rotulo || 'Doar com PIX',
+            rotuloValor: form.dataset.rotuloValor || 'Doar R$ {valor} com PIX',
+            rotuloEspera: form.dataset.rotuloEspera || 'Gerando o PIX...'
+        };
 
         function marcado() {
             return destinos.filter(function (d) { return d.checked; })[0];
@@ -23,7 +29,7 @@
             botoes.forEach(function (b) {
                 b.setAttribute('aria-pressed', texto.replace(/,00$/, '') === b.dataset.valor ? 'true' : 'false');
             });
-            rotulo.textContent = /^\d[\d.]*(,\d{1,2})?$/.test(texto) ? 'Doar R$ ' + texto + ' com PIX' : 'Doar com PIX';
+            rotulo.textContent = /^\d[\d.]*(,\d{1,2})?$/.test(texto) ? textos.rotuloValor.replace('{valor}', texto) : textos.rotulo;
         }
 
         botoes.forEach(function (b) {
@@ -58,7 +64,7 @@
 
         form.addEventListener('submit', function () {
             enviar.disabled = true;
-            rotulo.textContent = 'Gerando o PIX...';
+            rotulo.textContent = textos.rotuloEspera;
         });
         // Também ao voltar pelo navegador, quando o botão precisa funcionar de novo
         window.addEventListener('pageshow', function () {

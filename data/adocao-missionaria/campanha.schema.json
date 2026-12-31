@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Adoção missionária do Centro Educacional (Spec 29)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["parcelaCentavos", "metaPercentual", "terminoPrevisto", "pixAutomatico", "igrejas"],
+  "properties": {
+    "parcelaCentavos": {
+      "description": "Parcela atual do consórcio, em centavos.",
+      "type": "integer", "minimum": 100000, "maximum": 5000000
+    },
+    "metaPercentual": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "terminoPrevisto": { "description": "Ano previsto da última parcela.", "type": "integer", "minimum": 2027, "maximum": 2040 },
+    "pixAutomatico": { "description": "Ligar só depois que o Asaas liberar o Pix Automático na conta.", "type": "boolean" },
+    "igrejas": {
+      "description": "Só igrejas que autorizaram por escrito a publicação do nome. Nunca pessoas.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nome", "cidade"],
+        "properties": {
+          "nome": { "type": "string", "minLength": 3, "maxLength": 100 },
+          "cidade": { "type": "string", "pattern": "^.{2,60}, [A-Z]{2}$" }
+        }
+      }
+    }
+  }
+}

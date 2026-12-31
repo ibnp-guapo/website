@@ -1,4 +1,4 @@
-{{-- Avisos e escolha do valor, no formulário das campanhas. Parâmetros: $ajudaValor e $destinosDosValores (opcional, valor => destino).
+{{-- Avisos e escolha do valor, no formulário das campanhas. Parâmetros: $ajudaValor, $minimo (opcional) e $destinosDosValores (opcional, valor => destino).
      Usa $campo, $borda, $erros, $old, $valoresSugeridos, $valorInicial e $ambienteDeTeste da página --}}
 @if ($ambienteDeTeste)
     <p class="p-4 rounded-2xl bg-error-container text-on-error-container font-bold">Ambiente de teste: não faça pagamentos reais.</p>
@@ -27,5 +27,5 @@
     <label for="valor" class="block text-sm font-bold text-on-surface">Valor em reais</label>
     <input type="text" inputmode="decimal" id="valor" name="valor" value="{{ $old['valor'] ?? $valorInicial }}" required maxlength="14" autocomplete="off" aria-describedby="ajuda-valor{{ isset($erros['valor']) ? ' erro-valor' : '' }}" @if (isset($erros['valor'])) aria-invalid="true" @endif class="{{ $campo }} {{ $borda('valor') }} text-xl font-bold">
     @if (isset($erros['valor']))<p id="erro-valor" class="text-sm font-semibold text-error">{{ $erros['valor'] }}</p>@endif
-    <p id="ajuda-valor" class="text-sm text-on-surface-variant">Mínimo de R$ 10. {{ $ajudaValor }}</p>
+    <p id="ajuda-valor" class="text-sm text-on-surface-variant">Mínimo de R$ {{ $minimo ?? 10 }}. {{ $ajudaValor }}</p>
 </div>

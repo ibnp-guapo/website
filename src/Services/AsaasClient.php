@@ -14,10 +14,15 @@ use JsonException;
 /**
  * Cliente HTTP servidor a servidor para a API v3 do Asaas (Spec 27, seção 5).
  *
- * Responsável apenas pelas chamadas de cobrança PIX:
+ * Responsável pelas chamadas de cobrança PIX:
  * - POST /customers
  * - POST /payments (billingType: PIX)
  * - GET /payments/{id}/pixQrCode
+ *
+ * E pelas doações mensais da adoção missionária (Spec 29):
+ * - POST /checkouts (cartão, digitado na página do Asaas)
+ * - POST e GET /pix/automatic/authorizations
+ * - POST /subscriptions e GET /subscriptions/{id}/payments
  */
 final class AsaasClient
 {
@@ -152,6 +157,134 @@ final class AsaasClient
                 ? $dados['expirationDate']
                 : '',
         ];
+    }
+
+    /**
+     * Cria a página do Asaas em que a pessoa digita o cartão, cobrado todo mês a partir de $primeira.
+     *
+     * @return array{id: string, link: string}
+     */
+    public function criarCheckoutMensal(
+        string $customerId,
+        int $valorCentavos,
+        string $descricao,
+        string $referenciaExterna,
+        DateTimeImmutable $primeira,
+        string $urlSucesso,
+        string $urlVolta
+    ): array {
+        $dados = $this->requisitar('POST', '/checkouts', [
+            'customer' => $customerId,
+            'billingTypes' => ['CREDIT_CARD'],
+            'chargeTypes' => ['RECURRENT'],
+            'minutesToExpire' => 60,
+            'externalReference' => $referenciaExterna,
+            'callback' => ['successUrl' => $urlSucesso, 'cancelUrl' => $urlVolta, 'expiredUrl' => $urlVolta],
+            'items' => [[
+                'name' => mb_substr($descricao, 0, 30),
+                'description' => 'Doação mensal. Pode ser cancelada quando quiser.',
+                'quantity' => 1,
+                'value' => round($valorCentavos / 100, 2),
+            ]],
+            'subscription' => ['cycle' => 'MONTHLY', 'nextDueDate' => $primeira->format('Y-m-d')],
+        ]);
+        $id = self::idDaResposta($dados);
+        $link = $dados['link'] ?? null;
+
+        return [
+            'id' => $id,
+            'link' => is_string($link) && preg_match('#^https?://#', $link) === 1
+                ? $link
+                : 'https://asaas.com/checkoutSession/show?id=' . rawurlencode($id),
+        ];
+    }
+
+    /**
+     * Cria a autorização de Pix Automático: o QR Code paga o primeiro mês e autoriza os próximos.
+     */
+    public function criarAutorizacaoPix(
+        string $customerId,
+        int $valorCentavos,
+        string $descricao,
+        string $contrato,
+        DateTimeImmutable $segundoMes
+    ): string {
+        $valor = round($valorCentavos / 100, 2);
+
+        return self::idDaResposta($this->requisitar('POST', '/pix/automatic/authorizations', [
+            'customerId' => $customerId,
+            'contractId' => mb_substr($contrato, 0, 35),
+            'description' => mb_substr($descricao, 0, 35),
+            'frequency' => 'MONTHLY',
+            'startDate' => $segundoMes->format('Y-m-d'),
+            'value' => $valor,
+            'paymentCreationMode' => 'SUBSCRIPTION',
+            'retryPolicy' => 'ALLOW_THREE_IN_SEVEN_DAYS',
+            'immediateQrCode' => ['expirationSeconds' => 86400, 'originalValue' => $valor, 'description' => mb_substr($descricao, 0, 35)],
+        ]));
+    }
+
+    /**
+     * @return array{status: string, qr_code: array{encodedImage: string, payload: string}|null}
+     */
+    public function obterAutorizacaoPix(string $autorizacaoId): array
+    {
+        $dados = $this->requisitar('GET', '/pix/automatic/authorizations/' . rawurlencode($autorizacaoId));
+        $imagem = $dados['encodedImage'] ?? null;
+        $codigo = $dados['payload'] ?? null;
+
+        return [
+            'status' => is_string($dados['status'] ?? null) ? $dados['status'] : '',
+            'qr_code' => is_string($imagem) && $imagem !== '' && is_string($codigo) && $codigo !== ''
+                ? ['encodedImage' => $imagem, 'payload' => $codigo]
+                : null,
+        ];
+    }
+
+    /**
+     * Cria a cobrança mensal que o Asaas envia por e-mail, para pagar com PIX ou boleto.
+     */
+    public function criarAssinatura(
+        string $customerId,
+        int $valorCentavos,
+        string $descricao,
+        string $referenciaExterna,
+        DateTimeImmutable $primeira
+    ): string {
+        return self::idDaResposta($this->requisitar('POST', '/subscriptions', [
+            'customer' => $customerId,
+            'billingType' => 'UNDEFINED',
+            'value' => round($valorCentavos / 100, 2),
+            'nextDueDate' => $primeira->format('Y-m-d'),
+            'cycle' => 'MONTHLY',
+            'description' => $descricao,
+            'externalReference' => $referenciaExterna,
+        ]));
+    }
+
+    /**
+     * Endereço da primeira cobrança da assinatura. O Asaas pode já ter criado a do mês seguinte.
+     */
+    public function linkDaPrimeiraCobranca(string $assinaturaId): ?string
+    {
+        $cobrancas = $this->requisitar('GET', '/subscriptions/' . rawurlencode($assinaturaId) . '/payments')['data'] ?? [];
+        $cobrancas = is_array($cobrancas) ? array_filter($cobrancas, is_array(...)) : [];
+        usort($cobrancas, static fn (array $a, array $b): int => ($a['dueDate'] ?? '') <=> ($b['dueDate'] ?? ''));
+        $link = $cobrancas[0]['invoiceUrl'] ?? null;
+
+        return is_string($link) && preg_match('#^https?://#', $link) === 1 ? $link : null;
+    }
+
+    /**
+     * @param array<string, mixed> $dados
+     */
+    private static function idDaResposta(array $dados): string
+    {
+        if (!is_string($dados['id'] ?? null) || trim($dados['id']) === '') {
+            throw new AsaasApiException('Resposta do Asaas sem identificador.');
+        }
+
+        return $dados['id'];
     }
 
     /**

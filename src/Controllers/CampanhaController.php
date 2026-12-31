@@ -17,17 +17,17 @@ use RuntimeException;
  */
 abstract class CampanhaController
 {
+    use RespondePagina;
+
     protected const ROTA = '';
     protected const VIEW = '';
     /** Usado quando o formulário não pede destino, no formato "tipo:id" */
     protected const DESTINO_PADRAO = '';
 
     /** Ação "Doação" do Google Ads (AW-.../rótulo). Vazia, nada é enviado */
-    private const CONVERSAO_ADS = 'AW-18472451188/UOgUCNKm-dgdEPT4rOhE';
+    public const CONVERSAO_ADS = 'AW-18472451188/UOgUCNKm-dgdEPT4rOhE';
 
     private const ERRO_INDISPONIVEL = 'A campanha está indisponível no momento. Tente novamente em alguns minutos.';
-
-    private BladeViewRenderer $renderer;
 
     public function __construct(
         private readonly AsaasClient $asaas,
@@ -233,28 +233,6 @@ abstract class CampanhaController
             'erros' => $situacao === 'aberta' ? $erros : [],
             'old' => $old,
         ] + $this->dadosDaPagina($progresso));
-    }
-
-    /**
-     * @param array<string, mixed> $dados
-     */
-    private function responder(int $status, string $view, array $dados): int
-    {
-        $html = $this->renderer->render($view, $dados + ['reais' => self::reais(...)]);
-
-        http_response_code($status);
-        $this->cabecalho('Content-Type: text/html; charset=utf-8');
-        $this->cabecalho('Cache-Control: no-store');
-        echo $html;
-
-        return $status;
-    }
-
-    private function cabecalho(string $linha): void
-    {
-        if (!headers_sent()) {
-            header($linha);
-        }
     }
 
     private static function dataBr(string $data): ?string

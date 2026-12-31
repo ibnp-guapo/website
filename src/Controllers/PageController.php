@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Services\AdocaoService;
 use App\Services\AsaasClient;
 use App\Services\BladeViewRenderer;
 use App\Services\DoacaoCampanhaService;
@@ -28,7 +29,8 @@ final class PageController
         ?string $baseDir = null,
         ?DoacaoCampanhaService $doacoes = null,
         ?AsaasClient $asaas = null,
-        private readonly ?DoacaoCampanhaService $cestas = null
+        private readonly ?DoacaoCampanhaService $cestas = null,
+        private readonly ?AdocaoService $adocoes = null
     ) {
         $this->doacoes = $doacoes;
         $this->asaas = $asaas;
@@ -99,7 +101,22 @@ final class PageController
             'currentRoute' => '/acao-social',
             'campanha' => $this->campanhaCentro(),
             'cestas' => $this->resumo(fn (): DoacaoCampanhaService => $this->cestas ?? DoacaoCampanhaService::cestasBasicas()),
+            'adocao' => $this->adocao(),
         ]);
+    }
+
+    /**
+     * Barra da adoção missionária (Spec 29). Uma falha nos dados tira a barra, mas não derruba a página.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function adocao(): ?array
+    {
+        try {
+            return ($this->adocoes ?? new AdocaoService())->progresso();
+        } catch (RuntimeException) {
+            return null;
+        }
     }
 
     /**

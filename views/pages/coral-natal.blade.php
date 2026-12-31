@@ -78,6 +78,15 @@
 
     <!-- Seção de Inscrição e Formulário -->
     <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 space-y-12">
+        <!-- Como foi a edição de 2026 -->
+        <section id="video" aria-labelledby="titulo-video" class="space-y-6 scroll-mt-24">
+            <div class="max-w-3xl space-y-3">
+                <h2 id="titulo-video" class="text-3xl sm:text-4xl font-extrabold text-on-surface tracking-tight">Assim foi o coral de 2026</h2>
+                <p class="text-lg text-on-surface-variant">Em dezembro, as crianças se reuniram aos sábados para aprender a cantar juntas. No dia 27, o coral infantil Sons da Paz subiu ao palco da IBNP e cantou "Noite Feliz" para as famílias.</p>
+            </div>
+            @include('components.video-youtube', ['video' => 'UObf_RCGzYw', 'titulo' => 'Noite Feliz, com o coral infantil Sons da Paz'])
+        </section>
+
         <!-- Indicador de Status das Vagas -->
         <div class="p-6 rounded-3xl bg-surface-pure border border-outline-variant/30 elevation-warm-1 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
@@ -112,7 +121,7 @@
                 </div>
                 <h3 class="text-2xl font-extrabold text-on-surface">O Coral de Natal volta em {{ $proximaEdicao ?? 'dezembro de 2027' }}</h3>
                 <p class="text-sm text-text-muted max-w-xl mx-auto leading-relaxed">
-                    Neste ano não teremos o Coral de Natal Infantil. A próxima edição será no fim de 2027, com vagas gratuitas para crianças de 5 a 12 anos. Quer ser avisado quando as inscrições abrirem? Mande uma mensagem para a gente.
+                    A edição de 2026 já aconteceu. A próxima será no fim de 2027, com vagas gratuitas para crianças de 5 a 12 anos. Quer ser avisado quando as inscrições abrirem? Mande uma mensagem para a gente.
                 </p>
                 <div class="pt-2">
                     <a href="https://wa.me/5562998700089?text=Ol%C3%A1!%20Quero%20ser%20avisado(a)%20quando%20abrirem%20as%20inscri%C3%A7%C3%B5es%20do%20Coral%20de%20Natal%20Infantil%20da%20IBNP." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#25D366] text-white text-xs font-bold shadow-sm hover:opacity-95 transition-all">

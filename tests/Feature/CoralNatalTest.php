@@ -97,6 +97,9 @@ final class CoralNatalTest extends TestCase
         $this->assertStringContainsString('Inscrições encerradas', $output);
         $this->assertStringContainsString('O Coral de Natal volta em dezembro de 2027', $output);
         $this->assertStringContainsString('Quero ser avisado no WhatsApp', $output);
+        $this->assertStringContainsString('data-youtube="UObf_RCGzYw"', $output);
+        $this->assertStringNotContainsString('<iframe', $output);
+        $this->assertStringNotContainsString('não teremos o Coral', $output);
         $this->assertStringNotContainsString('action="/coral-natal/inscrever"', $output);
         $this->assertStringNotContainsString('vagas gratuitas disponíveis', $output);
     }

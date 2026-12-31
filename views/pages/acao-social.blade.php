@@ -149,10 +149,10 @@
                                 <span>Próxima edição • Dezembro de 2027</span>
                             </span>
                             <p class="text-xs font-bold text-on-surface">Coral de Natal Infantil (30 vagas gratuitas)</p>
-                            <p class="text-[11px] text-text-muted">Iniciação vocal e canto coral para crianças de 5 a 12 anos em Guapó.</p>
+                            <p class="text-[11px] text-text-muted">Para crianças de 5 a 12 anos em Guapó. Em 27 de dezembro de 2026, elas cantaram "Noite Feliz" para as famílias.</p>
                         </div>
-                        <a href="/coral-natal" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-bold shadow-sm hover:bg-secondary/90 transition-all active:scale-95 whitespace-nowrap shrink-0">
-                            <span>Saiba mais</span>
+                        <a href="/coral-natal#video" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-secondary text-on-secondary text-xs font-bold shadow-sm hover:bg-secondary/90 transition-all active:scale-95 whitespace-nowrap shrink-0">
+                            <span>Ver o vídeo</span>
                             <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
                         </a>
                     </div>

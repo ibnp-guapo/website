@@ -51,22 +51,22 @@
                     </div>
                 </div>
 
-                <!-- Coluna de Imagem / Fotografia Contextual Local (Pexels) -->
+                <!-- Coluna de Imagem / Foto da edição de 2026 -->
                 <div class="lg:col-span-5">
                     <div class="relative rounded-3xl overflow-hidden shadow-md border border-outline-variant/40 bg-surface-pure">
                         <img 
-                            src="/assets/images/coral-natal-criancas.jpg" 
-                            alt="Crianças cantando e participando de oficina de música em coral infantil" 
-                            width="800" 
-                            height="533" 
-                            class="w-full h-72 sm:h-80 object-cover"
+                            src="/assets/images/coral-natal-2026.jpg" 
+                            alt="Crianças do coral infantil Sons da Paz no palco da IBNP, com seus certificados" 
+                            width="900" 
+                            height="820" 
+                            class="w-full h-auto"
                             loading="eager"
                             fetchpriority="high"
                         >
                         <div class="p-4 bg-surface-pure/95 border-t border-outline-variant/30 flex items-center justify-between text-xs text-text-muted">
                             <span class="flex items-center gap-1.5 font-semibold text-on-surface">
                                 <span class="material-symbols-outlined text-secondary text-[16px]">volunteer_activism</span>
-                                <span>Oficina 100% Gratuita da IBNP</span>
+                                <span>Coral Sons da Paz, 27 de dezembro de 2026</span>
                             </span>
                             <span>Guapó - GO</span>
                         </div>

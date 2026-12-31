@@ -24,7 +24,7 @@ Para garantir a qualidade pedagógica, o acolhimento individualizado e a seguran
    - `observacoes`: opcional, texto de até 255 caracteres.
 4. **Experiência do Usuário (UI/UX) & Imagens:**
    - Template Blade moderno `views/pages/coral-natal.blade.php` com o design system do portal (paleta warm/cream, tipografia Plus Jakarta Sans e ícones Material Symbols).
-   - Uso de fotografia contextual de alta qualidade de coral/música infantil hospedada localmente em `public/assets/images/coral-natal-criancas.jpg` (otimizada para Core Web Vitals e sem dependência de terceiros).
+   - Uso de fotografia contextual de alta qualidade de coral/música infantil hospedada localmente em `public/assets/images/coral-natal-2026.jpg` (otimizada para Core Web Vitals e sem dependência de terceiros).
    - Tela de confirmação amigável com botão de envio do comprovante para o WhatsApp oficial da IBNP com mensagem pré-formatada.
 5. **Divulgação no Portal:**
    - Destaque discreto e elegante na página `/acao-social` e na seção de iniciativas da Home apontando para a oportunidade do Coral de Natal em Dezembro.
@@ -148,7 +148,7 @@ final class CoralNatalController
   - Implementar `App\Services\InscricaoCoralService`.
   - Implementar `App\Controllers\CoralNatalController`.
   - Registrar rotas em `public/index.php`.
-  - Criar view `views/pages/coral-natal.blade.php` com foto local `public/assets/images/coral-natal-criancas.jpg`, formulário, FAQ e botão do WhatsApp.
+  - Criar view `views/pages/coral-natal.blade.php` com foto local `public/assets/images/coral-natal-2026.jpg`, formulário, FAQ e botão do WhatsApp.
   - Adicionar link de divulgação em `views/pages/acao-social.blade.php`.
 - [ ] **3. Validação de Regressão e Acessibilidade:**
   - 100% dos testes do PHPUnit aprovados.

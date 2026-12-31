@@ -80,9 +80,12 @@
     <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 space-y-12">
         <!-- Como foi a edição de 2026 -->
         <section id="video" aria-labelledby="titulo-video" class="space-y-6 scroll-mt-24">
-            <div class="max-w-3xl space-y-3">
-                <h2 id="titulo-video" class="text-3xl sm:text-4xl font-extrabold text-on-surface tracking-tight">Assim foi o coral de 2026</h2>
-                <p class="text-lg text-on-surface-variant">Em dezembro, as crianças se reuniram aos sábados para aprender a cantar juntas. No dia 27, o coral infantil Sons da Paz subiu ao palco da IBNP e cantou "Noite Feliz" para as famílias.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center">
+                <div class="space-y-3">
+                    <h2 id="titulo-video" class="text-3xl sm:text-4xl font-extrabold text-on-surface tracking-tight">Assim foi o coral de 2026</h2>
+                    <p class="text-lg text-on-surface-variant">Em dezembro, as crianças se reuniram aos sábados para aprender a cantar juntas. No dia 27, o coral infantil Sons da Paz subiu ao palco da IBNP e cantou "Noite Feliz" para as famílias.</p>
+                </div>
+                <img src="/assets/images/coral-ensaio-2026.jpg" alt="Crianças sentadas em roda com o professor, com as letras das músicas na mão, em um ensaio na IBNP" width="1002" height="600" loading="lazy" class="w-full h-auto rounded-2xl">
             </div>
             @include('components.video-youtube', ['video' => 'UObf_RCGzYw', 'titulo' => 'Noite Feliz, com o coral infantil Sons da Paz'])
         </section>

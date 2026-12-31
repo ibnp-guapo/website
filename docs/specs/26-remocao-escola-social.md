@@ -14,5 +14,7 @@ Esta especificação substitui, nesse ponto, as Specs 15, 17, 19 e 20, que citam
 ## 3. Regra para o futuro
 Só publicar no site projetos e serviços que estejam funcionando. Propostas em estudo (por exemplo, um centro educacional no prédio da igreja) não entram no site até serem aprovadas e começarem a funcionar.
 
+**Exceção (dezembro de 2026):** a campanha de arrecadação aprovada para terminar as salas do Centro Educacional pode ser publicada, conforme a [Spec 27](27-campanhas-doacao-centro-educacional-asaas.md). O centro aparece **somente como campanha de arrecadação**. Continua proibido apresentá-lo como serviço em funcionamento ou dizer que já atende famílias, tem turmas, vagas ou matrículas.
+
 ## 4. Testes
 `PageRoutesTest` e `HttpRoutesTest` verificam a ausência de "Escola Social", "Escola Infantil em Guapó", "Contraturno Escolar", "Centro Comunitário" e "Mantenedores", e a presença das ações reais.

@@ -27,15 +27,26 @@ final class RateioCampanhaTest extends TestCase
         return [
             'R$ 98,01 para tinta' => ['material', 'tinta', 9801, ['hall/tinta' => 9801]],
             'R$ 500 para tinta' => ['material', 'tinta', 50000, ['hall/tinta' => 38352, 'recepcao/tinta' => 11648]],
-            'R$ 1.000 para a Sala maior 1' => ['sala', 'sala-maior-1', 100000, ['sala-maior-1/porcelanato' => 100000]],
+            'R$ 1.000 para a Sala maior 1' => ['sala', 'sala-maior-1', 100000, [
+                'sala-maior-1/esmalte' => 2645,
+                'sala-maior-1/rejunte' => 2877,
+                'sala-maior-1/selador' => 12972,
+                'sala-maior-1/tinta' => 49538,
+                'sala-maior-1/kit-porta' => 31968,
+            ]],
             'R$ 5.000 para o Hall' => ['sala', 'hall', 500000, [
-                'hall/porcelanato' => 148928,
-                'hall/argamassa' => 43000,
                 'hall/rejunte' => 1850,
                 'hall/selador' => 10152,
                 'hall/tinta' => 38352,
-                'recepcao/porcelanato' => 234848,
-                'recepcao/argamassa' => 22870,
+                'hall/argamassa' => 43000,
+                'hall/porcelanato' => 148928,
+                'recepcao/esmalte' => 2645,
+                'recepcao/rejunte' => 2877,
+                'recepcao/selador' => 12972,
+                'recepcao/tinta' => 49538,
+                'recepcao/kit-porta' => 67574,
+                'recepcao/argamassa' => 68800,
+                'recepcao/porcelanato' => 53312,
             ]],
         ];
     }
@@ -50,6 +61,17 @@ final class RateioCampanhaTest extends TestCase
         $this->assertSame(0, $resultado['sobra']);
     }
 
+    public function testMateriaisVaoDoMaisBaratoAoMaisCaroDeCompletar(): void
+    {
+        $materiais = $this->rateio->progresso([])['materiais'];
+        $metas = array_column($materiais, 'meta');
+        $ordenadas = $metas;
+        sort($ordenadas);
+
+        $this->assertSame($ordenadas, $metas);
+        $this->assertSame('porcelanato', array_key_last($materiais));
+    }
+
     public function testMaterialCompletoSegueParaAPrimeiraCelulaEmFalta(): void
     {
         $tinta = $this->rateio->alocar([], 'material', 'tinta', 425068)['alocacao'];
@@ -57,14 +79,14 @@ final class RateioCampanhaTest extends TestCase
 
         $seguinte = $this->rateio->alocar($tinta, 'material', 'tinta', 1000);
 
-        $this->assertSame(['hall/porcelanato' => 1000], $this->porCelula($seguinte['alocacao']));
+        $this->assertSame(['hall/rejunte' => 1000], $this->porCelula($seguinte['alocacao']));
     }
 
     public function testUltimaSalaCompletaVoltaAoComecoDaLista(): void
     {
         $resultado = $this->rateio->alocar([], 'sala', 'sala-menor-3', 381523 + 500);
 
-        $this->assertSame(['ambiente' => 'hall', 'material' => 'porcelanato', 'centavos' => 500], end($resultado['alocacao']));
+        $this->assertSame(['ambiente' => 'hall', 'material' => 'rejunte', 'centavos' => 500], end($resultado['alocacao']));
     }
 
     public function testValorAlemDaMetaViraSobra(): void

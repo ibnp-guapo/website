@@ -21,6 +21,9 @@ final class DoacaoCampanhaService
     public const ESTORNADA_PARCIAL = 'estornada_parcial';
     public const ESTORNADA = 'estornada';
 
+    /** Muda quando a ordem do rateio muda: 2 = do material mais barato para o mais caro */
+    private const VERSAO_RATEIO = 2;
+
     private string $arquivo;
     private Rateio $rateio;
 
@@ -315,7 +318,7 @@ final class DoacaoCampanhaService
     {
         clearstatcache(true, $this->arquivo);
         if (!file_exists($this->arquivo)) {
-            return ['doacoes' => [], 'eventos' => []];
+            return ['rateio' => self::VERSAO_RATEIO, 'doacoes' => [], 'eventos' => []];
         }
 
         $dados = json_decode((string) file_get_contents($this->arquivo), true);
@@ -323,7 +326,35 @@ final class DoacaoCampanhaService
             throw new RuntimeException('Arquivo de doações ilegível. Nada foi alterado.');
         }
 
-        return $dados;
+        return $this->atualizarRateio($dados);
+    }
+
+    /**
+     * Refaz, na ordem atual, o rateio gravado com a ordem antiga. O valor creditado de cada doação não muda.
+     * O resultado fica gravado na próxima alteração do arquivo.
+     *
+     * @param array<string, mixed> $dados
+     * @return array<string, mixed>
+     */
+    private function atualizarRateio(array $dados): array
+    {
+        if (($dados['rateio'] ?? 1) === self::VERSAO_RATEIO) {
+            return $dados;
+        }
+
+        $creditos = [];
+        foreach ($dados['doacoes'] as &$doacao) {
+            $creditado = array_sum(array_column($doacao['alocacao'], 'centavos')) + $doacao['sobra_centavos'];
+            if ($creditado > 0) {
+                $resultado = $this->rateio->alocar($creditos, $doacao['destino']['tipo'], $doacao['destino']['id'], $creditado);
+                $doacao['alocacao'] = $resultado['alocacao'];
+                $doacao['sobra_centavos'] = $resultado['sobra'];
+                $creditos = [...$creditos, ...$resultado['alocacao']];
+            }
+        }
+        unset($doacao);
+
+        return ['rateio' => self::VERSAO_RATEIO] + $dados;
     }
 
     /**

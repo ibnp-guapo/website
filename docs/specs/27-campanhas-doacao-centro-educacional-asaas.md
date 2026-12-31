@@ -57,7 +57,7 @@ Fonte: orçamento de material do Centro Educacional, de 23/12/2026 (planilha e P
 9. Sala menor 3
 
 ### 2.2 Quantidade por ambiente
-A ordem das linhas é a **ordem canônica dos materiais**. O Hall não leva porta nem esmalte.
+A ordem das linhas é só a da planilha. A **ordem canônica dos materiais** vai da menor meta total para a maior (2.3): esmalte, rejunte, selador, tinta, kit de porta, argamassa e porcelanato. O sistema a calcula pelas metas. O Hall não leva porta nem esmalte.
 
 | Material | Unidade | Preço (R$) | Hall | Recepção e cada sala maior | Cada sala menor |
 | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -114,8 +114,10 @@ Valores já líquidos, com a matriz vazia no início de cada exemplo:
 | :--- | :--- |
 | R$ 98,01 para tinta | Hall/tinta recebe 98,01. Nenhuma outra célula muda |
 | R$ 500,00 para tinta | Hall/tinta completa com 383,52. Recepção/tinta recebe 116,48 |
-| R$ 1.000,00 para a Sala maior 1 | Sala maior 1/porcelanato recebe 1.000,00 |
-| R$ 5.000,00 para o Hall | Hall completa com 2.422,82. Recepção recebe 2.348,48 de porcelanato e 228,70 de argamassa |
+| R$ 1.000,00 para a Sala maior 1 | Esmalte 26,45, rejunte 28,77, selador 129,72 e tinta 495,38 completam. Kit de porta recebe 319,68 |
+| R$ 5.000,00 para o Hall | Hall completa com 2.422,82. Na Recepção, tudo completa menos o porcelanato, que recebe 533,12 |
+
+As doações creditadas antes da mudança de ordem (dezembro de 2026) têm o rateio refeito na ordem atual. O valor de cada doação não muda. O campo `rateio` do arquivo guarda a versão da regra.
 
 ### 3.5 Barras
 - **Sala:** soma creditada nas células do ambiente ÷ meta do ambiente.

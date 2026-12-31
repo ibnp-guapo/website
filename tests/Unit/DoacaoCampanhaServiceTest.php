@@ -186,6 +186,35 @@ final class DoacaoCampanhaServiceTest extends TestCase
         $this->assertSame($processos * $porProcesso * 4801, $this->creditado());
     }
 
+    public function testDoacaoAntigaSaiDoPorcelanatoSemMudarOValor(): void
+    {
+        // Como está gravado no servidor: 8,01 para o Hall, na ordem antiga e sem versão do rateio
+        $this->service->registrarPendente('antiga', 'sala', 'hall', 1000, 'cus_1', 'pay_antiga');
+        $this->service->creditar('evt_antiga', 'pay_antiga', 801);
+        $dados = json_decode((string) file_get_contents($this->arquivo), true);
+        unset($dados['rateio']);
+        $dados['doacoes'][0]['alocacao'] = [['ambiente' => 'hall', 'material' => 'porcelanato', 'centavos' => 801]];
+        file_put_contents($this->arquivo, json_encode($dados));
+
+        $materiais = $this->service->progresso()['materiais'];
+        $this->assertSame([801, 0], [$materiais['rejunte']['creditado'], $materiais['porcelanato']['creditado']]);
+        $this->assertSame([801, 801], [$this->creditado(), $this->service->progresso()['salas']['hall']['creditado']]);
+
+        // A próxima doação continua de onde parou, e a mudança fica gravada
+        $this->service->registrarPendente('nova', 'sala', 'hall', 2000, 'cus_1', 'pay_nova');
+        $this->service->creditar('evt_nova', 'pay_nova', 1801);
+        $this->assertSame([
+            ['ambiente' => 'hall', 'material' => 'rejunte', 'centavos' => 1049],
+            ['ambiente' => 'hall', 'material' => 'selador', 'centavos' => 752],
+        ], $this->doacao('nova')['alocacao']);
+        $gravado = json_decode((string) file_get_contents($this->arquivo), true);
+        $this->assertSame(2, $gravado['rateio']);
+        $this->assertSame('rejunte', $gravado['doacoes'][0]['alocacao'][0]['material']);
+
+        $this->service->estornar('evt_estorno', 'pay_antiga');
+        $this->assertSame(1801, $this->creditado());
+    }
+
     private function pendente(string $id, int $valor = 5000): void
     {
         $this->service->registrarPendente($id, 'material', 'tinta', $valor, 'cus_1', "pay_{$id}");

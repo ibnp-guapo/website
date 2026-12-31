@@ -20,7 +20,7 @@ final class RateioCampanha implements Rateio
     /** @var array<string, string> id => nome, na ordem canônica */
     private array $ambientes = [];
 
-    /** @var array<string, string> id => nome, na ordem canônica */
+    /** @var array<string, string> id => nome, do material de menor meta total para o de maior */
     private array $materiais = [];
 
     /** @var array<string, array<string, int>> meta em centavos por ambiente e material */
@@ -37,6 +37,10 @@ final class RateioCampanha implements Rateio
             $this->ambientes[$ambiente['id']] = $ambiente['nome'];
             $this->metas[$ambiente['id']] = array_column($ambiente['itens'], 'metaCentavos', 'material');
         }
+
+        // Os mais baratos de completar vêm primeiro, no rateio e na página
+        $total = fn (string $material): int => array_sum(array_column($this->metas, $material));
+        uksort($this->materiais, static fn (string $a, string $b): int => $total($a) <=> $total($b));
     }
 
     public static function carregar(?string $arquivo = null): self

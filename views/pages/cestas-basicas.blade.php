@@ -76,7 +76,7 @@
                         </ul>
                     </div>
                 @endif
-                <p class="text-on-surface-variant">A campanha é da Igreja Batista Nacional da Paz de Guapó, fundada em 1999, CNPJ 02.930.019/0001-62. <a href="/sobre" class="font-bold text-primary underline">Conheça a igreja</a></p>
+                <p class="text-on-surface-variant">A campanha é da Igreja Batista Nacional da Paz de Guapó, organização religiosa sem fins lucrativos, fundada em 1999, CNPJ 02.930.019/0001-62. Como igreja, tem imunidade tributária (Constituição, art. 150, VI, b). <a href="/sobre" class="font-bold text-primary underline">Conheça a igreja</a></p>
             </section>
         </div>
     </div>

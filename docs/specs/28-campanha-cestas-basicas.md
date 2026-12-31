@@ -44,6 +44,7 @@ O botão "1 cesta" custa **R$ 67** para cobrir a tarifa de R$ 1,99 por PIX.
 | `GET /cestas-basicas` | Página da campanha |
 | `POST /cestas-basicas/doar` | Cria a cobrança e redireciona (303) |
 | `GET /cestas-basicas/pix/{id}` | QR Code, copia-e-cola ou agradecimento (`noindex`) |
+| `GET /cestas-basicas/pix/{id}/situacao` | JSON `{"pendente": bool}`, sem chamar o Asaas |
 
 - Doações em `storage/data/doacoes_cestas_basicas.json`, só no servidor.
 - `externalReference`: `cestas-<id>`.
@@ -56,7 +57,16 @@ O botão "1 cesta" custa **R$ 67** para cobrir a tarifa de R$ 1,99 por PIX.
 
 Só em **Ação Social**, logo após a faixa do Centro Educacional, e no `sitemap.xml`. Não entra na página inicial nem nos menus.
 
-## 6. Critérios de aceite
+## 6. Conversão no Google Ads
+
+Vale para as duas campanhas de doação. Os textos dos anúncios estão em [campanhas-de-doacao.md](../google-ads/campanhas-de-doacao.md).
+
+- **O que conta:** doação `recebida`, ou seja, PIX que entrou na conta. Gerar o PIX não conta, nem o ambiente de teste.
+- **Onde dispara:** no agradecimento de `/pix/{id}`. A página do PIX consulta `situacao` a cada 5 segundos, só quando está à vista e por até 30 minutos, e recarrega ao detectar o pagamento. Quem não volta à página não é contado.
+- **O que envia:** valor doado, moeda e o id da doação como `transaction_id`, que evita contagem repetida. Nenhum dado pessoal.
+- **Rótulo:** `CampanhaController::CONVERSAO_ADS`. Vazio, nada é enviado.
+
+## 7. Critérios de aceite
 
 - [x] PIX de R$ 67 completa uma cesta, e de R$ 65 não completa.
 - [x] Passar de R$ 650 recomeça a contagem com o excedente, e o formulário continua aberto.

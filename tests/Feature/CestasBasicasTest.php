@@ -8,6 +8,7 @@ use App\Controllers\CestasBasicasController;
 use App\Controllers\PageController;
 use App\Services\AsaasClient;
 use App\Services\AsaasWebhookService;
+use App\Services\BladeViewRenderer;
 use App\Services\DoacaoCampanhaService;
 use App\Services\LimiteDoacoes;
 use App\Services\RateioCestas;
@@ -243,6 +244,44 @@ final class CestasBasicasTest extends TestCase
         $semDados = $this->paginaDoSite('acaoSocial');
         $this->assertStringContainsString('href="/cestas-basicas"', $semDados);
         $this->assertStringNotContainsString('data-cesta=', $semDados);
+    }
+
+    public function testPaginaDoPixPercebeOPagamentoSozinha(): void
+    {
+        $this->doar();
+        $id = $this->registradas()[0]['id'];
+        $situacao = fn (string $id): array => $this->capturar(fn (): int => $this->controller()->situacao($id));
+
+        $this->assertStringContainsString("/cestas-basicas/pix/{$id}/situacao", $this->pix($id)[1]);
+        $this->assertSame([200, '{"pendente":true}'], $situacao($id));
+
+        $this->webhook('evt_1', 'PAYMENT_RECEIVED', 'pay_1', 65.01);
+        $this->assertSame([200, '{"pendente":false}'], $situacao($id));
+        $this->assertStringNotContainsString('/situacao', $this->pix($id)[1]);
+
+        $this->assertSame(404, $situacao('abc')[0]);
+        file_put_contents($this->base . '.cestas', '{');
+        $this->assertSame([503, '{"pendente":null}'], $situacao($id));
+    }
+
+    public function testConversaoLevaValorEIdSemDadosPessoais(): void
+    {
+        $raiz = dirname(__DIR__, 2);
+        $renderizar = static fn (?array $conversao): string => (new BladeViewRenderer("{$raiz}/views", "{$raiz}/storage/cache/views"))
+            ->render('pages.campanha-pix', [
+                'currentRoute' => null, 'rota' => '/cestas-basicas', 'id' => 'abc', 'estado' => 'recebida', 'valor' => 'R$ 67,00',
+                'qrCode' => null, 'validade' => null, 'ambienteDeTeste' => false, 'conversao' => $conversao,
+                'nomeCampanha' => 'x', 'descricaoPix' => 'x', 'textoCompartilhar' => 'x',
+            ]);
+        $dados = ['send_to' => 'AW-1/rotulo', 'value' => 67.5, 'currency' => 'BRL', 'transaction_id' => 'abc'];
+
+        $html = $renderizar($dados);
+        $this->assertSame(1, preg_match("/gtag\\('event', 'conversion', JSON\\.parse\\('(.*?)'\\)\\);/", $html, $m), $html);
+        $this->assertSame($dados, json_decode((string) json_decode('"' . $m[1] . '"'), true));
+
+        $enviaDoacao = "gtag('event', 'conversion', JSON";
+        $this->assertStringNotContainsString($enviaDoacao, $renderizar(null));
+        $this->assertStringNotContainsString($enviaDoacao, $renderizar(['send_to' => ''] + $dados));
     }
 
     /** @return array{int, int} creditado no Centro Educacional e nas cestas */

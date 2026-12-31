@@ -22,6 +22,9 @@ abstract class CampanhaController
     /** Usado quando o formulário não pede destino, no formato "tipo:id" */
     protected const DESTINO_PADRAO = '';
 
+    /** Ação "Doação" do Google Ads (AW-.../rótulo). Vazia, nada é enviado */
+    private const CONVERSAO_ADS = '';
+
     private const ERRO_INDISPONIVEL = 'A campanha está indisponível no momento. Tente novamente em alguns minutos.';
 
     private BladeViewRenderer $renderer;
@@ -145,7 +148,32 @@ abstract class CampanhaController
             'qrCode' => $qrCode,
             'validade' => self::dataBr($qrCode['expirationDate'] ?? ''),
             'ambienteDeTeste' => $this->asaas->ambienteDeTeste(),
+            // Só dinheiro que entrou de verdade conta como conversão
+            'conversao' => $doacao['estado'] === DoacaoCampanhaService::RECEBIDA && !$this->asaas->ambienteDeTeste()
+                ? ['send_to' => self::CONVERSAO_ADS, 'value' => $doacao['valor_centavos'] / 100, 'currency' => 'BRL', 'transaction_id' => $id]
+                : null,
         ] + $this->textosDoPix());
+    }
+
+    /**
+     * Situação da doação em JSON, para a página do PIX perceber sozinha o pagamento. Não chama o Asaas.
+     */
+    public function situacao(string $id): int
+    {
+        try {
+            $doacao = $this->doacoes->buscar($id);
+            $status = $doacao === null ? 404 : 200;
+        } catch (RuntimeException) {
+            $doacao = null;
+            $status = 503;
+        }
+
+        http_response_code($status);
+        $this->cabecalho('Content-Type: application/json; charset=utf-8');
+        $this->cabecalho('Cache-Control: no-store');
+        echo json_encode(['pendente' => $doacao === null ? null : $doacao['estado'] === DoacaoCampanhaService::PENDENTE]);
+
+        return $status;
     }
 
     /**

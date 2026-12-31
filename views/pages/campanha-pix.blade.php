@@ -42,13 +42,40 @@
                 @if ($validade)
                     <p class="text-sm text-text-muted">Código válido até {{ $validade }}.</p>
                 @endif
-                <p class="text-sm text-text-muted">A barra sobe quando o PIX entra na conta da igreja. Ela mostra o valor recebido, já sem a tarifa do banco.</p>
+                <p class="text-sm text-text-muted">Depois de pagar, volte a esta página: ela se atualiza sozinha. A barra sobe quando o PIX entra na conta da igreja. Ela mostra o valor recebido, já sem a tarifa do banco.</p>
                 <a href="{{ $rota }}/pix/{{ $id }}" class="{{ $botao }} border border-outline text-on-surface hover:bg-surface-cream-warm/50">Já paguei, atualizar</a>
             @endif
 
             <p><a href="{{ $rota }}" class="font-bold text-primary underline">Voltar para a campanha</a></p>
         </div>
     </div>
+
+    @if ($conversao !== null && $conversao['send_to'] !== '')
+        {{-- Conversão "Doação" (Google Ads). O transaction_id evita contar de novo ao recarregar --}}
+        <script>gtag('event', 'conversion', {{ \Illuminate\Support\Js::from($conversao) }});</script>
+    @endif
+
+    @if ($estado === 'pendente')
+        <script>
+            // Confere o pagamento a cada 5 segundos, por até 30 minutos, só com a página à vista
+            (function () {
+                var restantes = 360;
+                var consultando = false;
+                function conferir() {
+                    if (document.hidden || consultando || restantes <= 0) { return; }
+                    restantes--;
+                    consultando = true;
+                    fetch('{{ $rota }}/pix/{{ $id }}/situacao', { cache: 'no-store' })
+                        .then(function (r) { return r.json(); })
+                        .then(function (d) { if (d.pendente === false) { location.reload(); } })
+                        .catch(function () {})
+                        .then(function () { consultando = false; });
+                }
+                setInterval(conferir, 5000);
+                document.addEventListener('visibilitychange', conferir);
+            })();
+        </script>
+    @endif
 
     <script>
         (function () {

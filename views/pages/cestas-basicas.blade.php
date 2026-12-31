@@ -44,6 +44,16 @@
         @endif
     </section>
 
+    <section aria-labelledby="titulo-video" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-14 items-center">
+        <div class="lg:col-span-5 space-y-3">
+            <h2 id="titulo-video" class="text-3xl sm:text-4xl font-extrabold text-on-surface tracking-tight">20 cestas já chegaram a famílias de Guapó</h2>
+            <p class="text-lg text-on-surface-variant">Foi no Natal Sem Fome, em dezembro de 2026, com as doações da igreja e da comunidade. Veja em 1 minuto. Agora queremos fazer isso o ano todo.</p>
+        </div>
+        <div class="lg:col-span-7">
+            @include('components.video-youtube', ['video' => 'r2M6IOjUKc0', 'titulo' => 'Natal Sem Fome, 20 cestas básicas para famílias de Guapó'])
+        </div>
+    </section>
+
     <div class="bg-surface-cream-warm/40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             @if ($aberta)

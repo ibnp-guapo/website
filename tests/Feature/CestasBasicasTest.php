@@ -88,6 +88,15 @@ final class CestasBasicasTest extends TestCase
         $this->assertStringNotContainsString('desde o começo da campanha', $html);
     }
 
+    public function testVideoDaEntregaSoCarregaNoClique(): void
+    {
+        $html = $this->abrir()[1];
+
+        $this->assertStringContainsString('data-youtube="r2M6IOjUKc0"', $html);
+        $this->assertStringContainsString('aria-label="Assistir ao vídeo: Natal Sem Fome', $html);
+        $this->assertStringNotContainsString('<iframe', $html);
+    }
+
     public function testSemChaveETesteNaoIndexam(): void
     {
         $semChave = $this->abrir('', '')[1];

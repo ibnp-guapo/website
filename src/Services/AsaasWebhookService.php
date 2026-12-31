@@ -1,0 +1,188 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Support\Env;
+use JsonException;
+use RuntimeException;
+
+/**
+ * Processa eventos recebidos no webhook da API Asaas (Spec 27, seções 4 e 5.5).
+ *
+ * Somente PAYMENT_RECEIVED credita as barras (pelo netValue).
+ * PAYMENT_CONFIRMED é aceito com 200 sem alterar barras.
+ * PAYMENT_REFUNDED e PAYMENT_PARTIALLY_REFUNDED desfazem o crédito correspondente.
+ */
+final class AsaasWebhookService
+{
+    public const EVENTO_RECEBIDO = 'PAYMENT_RECEIVED';
+    public const EVENTO_CONFIRMADO = 'PAYMENT_CONFIRMED';
+    public const EVENTO_ESTORNADO = 'PAYMENT_REFUNDED';
+    public const EVENTO_ESTORNADO_PARCIAL = 'PAYMENT_PARTIALLY_REFUNDED';
+
+    private DoacaoCampanhaService $doacoes;
+    private string $webhookToken;
+
+    public function __construct(
+        ?DoacaoCampanhaService $doacoes = null,
+        ?string $webhookToken = null
+    ) {
+        $this->doacoes = $doacoes ?? new DoacaoCampanhaService();
+        $this->webhookToken = trim($webhookToken ?? (string) Env::get('ASAAS_WEBHOOK_TOKEN', ''));
+    }
+
+    /**
+     * Valida autenticação, processa o evento e retorna o status HTTP e corpo JSON de resposta.
+     *
+     * @return array{status: int, body: array<string, mixed>}
+     */
+    public function processar(?string $tokenRecebido, string $corpoBruto): array
+    {
+        if (!$this->tokenValido($tokenRecebido)) {
+            return [
+                'status' => 401,
+                'body' => ['erro' => 'Token de webhook inválido.'],
+            ];
+        }
+
+        try {
+            $payload = json_decode($corpoBruto, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return [
+                'status' => 400,
+                'body' => ['erro' => 'Payload JSON inválido.'],
+            ];
+        }
+
+        if (!is_array($payload)) {
+            return [
+                'status' => 400,
+                'body' => ['erro' => 'Payload JSON inválido.'],
+            ];
+        }
+
+        $eventoId = is_string($payload['id'] ?? null) ? trim($payload['id']) : '';
+        $evento = is_string($payload['event'] ?? null) ? trim($payload['event']) : '';
+        $payment = is_array($payload['payment'] ?? null) ? $payload['payment'] : null;
+        $paymentId = is_string($payment['id'] ?? null) ? trim($payment['id']) : '';
+
+        if ($eventoId === '' || $evento === '' || $payment === null || $paymentId === '') {
+            return [
+                'status' => 400,
+                'body' => ['erro' => 'Evento sem campos obrigatórios.'],
+            ];
+        }
+
+        try {
+            return $this->aplicarEvento($eventoId, $evento, $paymentId, $payment);
+        } catch (RuntimeException) {
+            // Spec 27, seção 5.5: se a gravação falhar, responde 500 para o Asaas reenviar
+            return [
+                'status' => 500,
+                'body' => ['erro' => 'Falha ao persistir o evento do webhook.'],
+            ];
+        }
+    }
+
+    private function tokenValido(?string $tokenRecebido): bool
+    {
+        if ($this->webhookToken === '' || $tokenRecebido === null) {
+            return false;
+        }
+
+        return hash_equals($this->webhookToken, $tokenRecebido);
+    }
+
+    /**
+     * @param array<string, mixed> $payment
+     * @return array{status: int, body: array<string, mixed>}
+     */
+    private function aplicarEvento(string $eventoId, string $evento, string $paymentId, array $payment): array
+    {
+        if ($evento === self::EVENTO_RECEBIDO) {
+            if (!isset($payment['netValue']) || !is_numeric($payment['netValue']) || (float) $payment['netValue'] < 0) {
+                return [
+                    'status' => 400,
+                    'body' => ['erro' => 'Campo netValue ausente ou inválido.'],
+                ];
+            }
+
+            $liquidoCentavos = (int) round((float) $payment['netValue'] * 100);
+            $aplicado = $this->doacoes->creditar($eventoId, $paymentId, $liquidoCentavos);
+
+            return [
+                'status' => 200,
+                'body' => ['ok' => true, 'aplicado' => $aplicado],
+            ];
+        }
+
+        if ($evento === self::EVENTO_ESTORNADO) {
+            $aplicado = $this->doacoes->estornar($eventoId, $paymentId);
+
+            return [
+                'status' => 200,
+                'body' => ['ok' => true, 'aplicado' => $aplicado],
+            ];
+        }
+
+        if ($evento === self::EVENTO_ESTORNADO_PARCIAL) {
+            $estornadoCentavos = $this->extrairEstornoParcialCentavos($payment);
+            if ($estornadoCentavos === null || $estornadoCentavos < 0) {
+                return [
+                    'status' => 400,
+                    'body' => ['erro' => 'Valor de estorno parcial ausente ou inválido.'],
+                ];
+            }
+
+            $aplicado = $this->doacoes->estornarParcial($eventoId, $paymentId, $estornadoCentavos);
+
+            return [
+                'status' => 200,
+                'body' => ['ok' => true, 'aplicado' => $aplicado],
+            ];
+        }
+
+        // PAYMENT_CONFIRMED e demais eventos: responde 200 sem alterar barras
+        return [
+            'status' => 200,
+            'body' => ['ok' => true, 'aplicado' => false],
+        ];
+    }
+
+    /**
+     * Extrai o total estornado acumulado em centavos de payment.refundedValue ou payment.refunds.
+     *
+     * @param array<string, mixed> $payment
+     */
+    private function extrairEstornoParcialCentavos(array $payment): ?int
+    {
+        if (isset($payment['refundedValue']) && is_numeric($payment['refundedValue'])) {
+            return (int) round((float) $payment['refundedValue'] * 100);
+        }
+
+        if (isset($payment['refunds']) && is_array($payment['refunds']) && $payment['refunds'] !== []) {
+            $total = 0;
+            $encontrou = false;
+
+            foreach ($payment['refunds'] as $estorno) {
+                if (!is_array($estorno) || !isset($estorno['value']) || !is_numeric($estorno['value'])) {
+                    continue;
+                }
+
+                $status = strtoupper((string) ($estorno['status'] ?? ''));
+                if ($status === 'CANCELLED') {
+                    continue;
+                }
+
+                $total += (int) round((float) $estorno['value'] * 100);
+                $encontrou = true;
+            }
+
+            return $encontrou ? $total : null;
+        }
+
+        return null;
+    }
+}

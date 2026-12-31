@@ -116,6 +116,14 @@ $router->get('/blog/([a-z0-9-]+)', function (string $slug) use ($blogController)
     $blogController->show($slug);
 });
 
+// Controller do Webhook Asaas (Spec 27)
+$asaasWebhookController = new \App\Controllers\AsaasWebhookController();
+
+// Rota 12: Webhook da API Asaas (crédito e estorno de doações PIX)
+$router->post('/webhooks/asaas', function () use ($asaasWebhookController): void {
+    $asaasWebhookController->receber();
+});
+
 // Tratamento 404 (Not Found)
 $router->set404(function () use ($pageController): void {
     $pageController->notFound();

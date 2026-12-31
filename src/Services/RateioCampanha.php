@@ -12,7 +12,7 @@ use InvalidArgumentException;
  *
  * @phpstan-type Credito array{ambiente: string, material: string, centavos: int}
  */
-final class RateioCampanha
+final class RateioCampanha implements Rateio
 {
     public const DESTINO_MATERIAL = 'material';
     public const DESTINO_SALA = 'sala';

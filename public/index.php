@@ -144,6 +144,20 @@ $router->get('/centro-educacional/pix/([a-f0-9]+)', function (string $id): void 
     (new \App\Controllers\CentroEducacionalController())->pix($id);
 });
 
+// Rota 14: Campanha contínua de cestas básicas (Spec 28), no mesmo padrão da rota 13
+$router->get('/cestas-basicas', function (): void {
+    (new \App\Controllers\CestasBasicasController())->index();
+});
+$router->post('/cestas-basicas/doar', function (): void {
+    (new \App\Controllers\CestasBasicasController())->doar($_POST);
+});
+$router->get('/cestas-basicas/doar', function (): void {
+    header('Location: /cestas-basicas', true, 302);
+});
+$router->get('/cestas-basicas/pix/([a-f0-9]+)', function (string $id): void {
+    (new \App\Controllers\CestasBasicasController())->pix($id);
+});
+
 // Tratamento 404 (Not Found)
 $router->set404(function () use ($pageController): void {
     $pageController->notFound();

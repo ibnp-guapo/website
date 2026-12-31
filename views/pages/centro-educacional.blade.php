@@ -94,35 +94,7 @@
             <form id="form-doacao" action="/centro-educacional/doar" method="POST" class="lg:col-span-7 space-y-7">
                 <h2 id="titulo-doar" class="text-3xl sm:text-4xl font-extrabold text-on-surface tracking-tight">Quanto você quer doar?</h2>
 
-                @if ($ambienteDeTeste)
-                    <p class="p-4 rounded-2xl bg-error-container text-on-error-container font-bold">Ambiente de teste: não faça pagamentos reais.</p>
-                @endif
-                @if ($erros !== [])
-                    <div id="resumo-erros" role="alert" tabindex="-1" class="p-5 rounded-2xl bg-error-container text-on-error-container">
-                        <p class="font-bold">{{ $erros['geral'] ?? 'Confira os campos marcados antes de continuar.' }}</p>
-                    </div>
-                @endif
-
-                <div class="space-y-3">
-                    <div id="valores-sugeridos" hidden>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            @foreach ($valoresSugeridos as $sugestao => $compra)
-                                <button type="button" data-valor="{{ $sugestao }}" @if ($sugestao === 680) data-destino="material:kit-porta" @endif aria-pressed="false" class="group p-4 rounded-2xl border-2 border-outline-variant bg-surface-pure text-left text-on-surface hover:border-primary aria-pressed:bg-primary aria-pressed:border-primary aria-pressed:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                                    <span class="block text-2xl font-extrabold">R$ {{ $sugestao }}</span>
-                                    <span class="block mt-1 text-sm text-on-surface-variant group-aria-pressed:text-on-primary">{{ $compra }}</span>
-                                </button>
-                            @endforeach
-                            <button type="button" id="outro-valor" class="p-4 rounded-2xl border-2 border-dashed border-outline text-left text-on-surface hover:border-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                                <span class="block text-2xl font-extrabold">Outro</span>
-                                <span class="block mt-1 text-sm text-on-surface-variant">Você decide</span>
-                            </button>
-                        </div>
-                    </div>
-                    <label for="valor" class="block text-sm font-bold text-on-surface">Valor em reais</label>
-                    <input type="text" inputmode="decimal" id="valor" name="valor" value="{{ $old['valor'] ?? $valorInicial }}" required maxlength="14" autocomplete="off" aria-describedby="ajuda-valor{{ isset($erros['valor']) ? ' erro-valor' : '' }}" @if (isset($erros['valor'])) aria-invalid="true" @endif class="{{ $campo }} {{ $borda('valor') }} text-xl font-bold">
-                    @if (isset($erros['valor']))<p id="erro-valor" class="text-sm font-semibold text-error">{{ $erros['valor'] }}</p>@endif
-                    <p id="ajuda-valor" class="text-sm text-on-surface-variant">Mínimo de R$ 10. O que cada valor compra é uma estimativa pelos preços do orçamento.</p>
-                </div>
+                @include('components.doacao-valor', ['ajudaValor' => 'O que cada valor compra é uma estimativa pelos preços do orçamento.', 'destinosDosValores' => [680 => 'material:kit-porta']])
 
                 <div class="p-4 rounded-2xl bg-surface-cream-warm/60 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <p id="destino-escolhido" aria-live="polite" class="font-bold text-on-surface">Marque o destino na lista de salas e materiais.</p>
@@ -130,34 +102,7 @@
                     @if (isset($erros['destino']))<p id="erro-destino" class="w-full text-sm font-semibold text-error">{{ $erros['destino'] }}</p>@endif
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div class="space-y-2">
-                        <label for="email" class="block text-sm font-bold text-on-surface">E-mail</label>
-                        <input type="email" id="email" name="email" value="{{ $old['email'] ?? '' }}" required maxlength="150" autocomplete="email" @if (isset($erros['email'])) aria-invalid="true" aria-describedby="erro-email" @endif class="{{ $campo }} {{ $borda('email') }}">
-                        @if (isset($erros['email']))<p id="erro-email" class="text-sm font-semibold text-error">{{ $erros['email'] }}</p>@endif
-                    </div>
-                    <div class="space-y-2">
-                        <label for="cpf_cnpj" class="block text-sm font-bold text-on-surface">CPF ou CNPJ</label>
-                        <input type="text" inputmode="numeric" id="cpf_cnpj" name="cpf_cnpj" required maxlength="18" autocomplete="off" @if (isset($erros['cpf_cnpj'])) aria-invalid="true" aria-describedby="erro-cpf_cnpj" @endif class="{{ $campo }} {{ $borda('cpf_cnpj') }}">
-                        @if (isset($erros['cpf_cnpj']))<p id="erro-cpf_cnpj" class="text-sm font-semibold text-error">{{ $erros['cpf_cnpj'] }}</p>@endif
-                    </div>
-                    <div class="space-y-2 sm:col-span-2">
-                        <label for="nome" class="block text-sm font-bold text-on-surface">Nome (opcional)</label>
-                        <input type="text" id="nome" name="nome" value="{{ $old['nome'] ?? '' }}" maxlength="100" autocomplete="name" class="{{ $campo }} {{ $borda('nome') }}">
-                    </div>
-                </div>
-
-                <div hidden>
-                    <label for="site">Deixe este campo vazio</label>
-                    <input type="text" id="site" name="site" tabindex="-1" autocomplete="off">
-                </div>
-
-                <div class="space-y-3">
-                    <button type="submit" class="{{ $botao }} w-full bg-primary text-on-primary hover:bg-on-primary-fixed-variant disabled:opacity-60 focus-visible:outline-primary">
-                        <span data-rotulo>Doar com PIX</span>
-                    </button>
-                    <p class="text-sm text-on-surface-variant">Seus dados servem para identificar o pagador na cobrança PIX. Eles são enviados ao Asaas, a empresa que processa o pagamento, e não ficam gravados neste site.</p>
-                </div>
+                @include('components.doacao-dados')
             </form>
 
             <div class="lg:col-span-5 rounded-3xl overflow-hidden bg-surface-pure border border-outline-variant/40">
@@ -277,74 +222,9 @@
             document.getElementById('abas-area').hidden = false;
             abrir(lista.querySelector('[aria-selected="true"]'));
 
-            var form = document.getElementById('form-doacao');
-            if (!form) { return; }
-
-            var destinos = Array.prototype.slice.call(document.querySelectorAll('[name="destino"]'));
-            var valor = document.getElementById('valor');
-            var botoes = Array.prototype.slice.call(document.querySelectorAll('[data-valor]'));
-            var enviar = form.querySelector('[type="submit"]');
-            var rotulo = enviar.querySelector('[data-rotulo]');
-            var antesDaPorta = null;
-
-            function marcado() {
-                return destinos.filter(function (d) { return d.checked; })[0];
-            }
-            function atualizar() {
-                var destino = marcado();
-                if (destino) {
-                    document.getElementById('destino-escolhido').textContent = 'Sua doação vai para: ' + destino.dataset.nome;
-                }
-                var texto = valor.value.trim().replace(/^R\$\s*/, '');
-                botoes.forEach(function (b) {
-                    b.setAttribute('aria-pressed', texto.replace(/,00$/, '') === b.dataset.valor ? 'true' : 'false');
-                });
-                rotulo.textContent = /^\d[\d.]*(,\d{1,2})?$/.test(texto) ? 'Doar R$ ' + texto + ' com PIX' : 'Doar com PIX';
-            }
-
-            botoes.forEach(function (b) {
-                b.addEventListener('click', function () {
-                    valor.value = b.dataset.valor;
-                    // A porta tem destino próprio; ao trocar de valor, volta para o destino anterior
-                    if (b.dataset.destino) {
-                        antesDaPorta = antesDaPorta || marcado();
-                        destinos.filter(function (d) { return d.value === b.dataset.destino; })[0].checked = true;
-                    } else if (antesDaPorta) {
-                        antesDaPorta.checked = true;
-                        antesDaPorta = null;
-                    }
-                    atualizar();
-                });
-            });
-            document.getElementById('outro-valor').addEventListener('click', function () {
-                valor.value = '';
-                atualizar();
-                valor.focus();
-            });
-            valor.addEventListener('input', atualizar);
-
-            destinos.forEach(function (d) {
-                d.addEventListener('change', function () { antesDaPorta = null; atualizar(); });
-                // Clique com o mouse ou o dedo leva ao formulário; pelo teclado, a pessoa continua na lista
-                d.addEventListener('click', function (e) {
-                    if (e.detail > 0) { document.getElementById('doar').scrollIntoView(); }
-                });
-            });
-            document.getElementById('valores-sugeridos').hidden = false;
-
-            form.addEventListener('submit', function () {
-                enviar.disabled = true;
-                rotulo.textContent = 'Gerando o PIX...';
-            });
-            // Também ao voltar pelo navegador, quando o botão precisa funcionar de novo
-            window.addEventListener('pageshow', function () {
-                enviar.disabled = false;
-                atualizar();
-            });
-            atualizar();
-
-            var resumo = document.getElementById('resumo-erros');
-            if (resumo) { resumo.focus(); }
         })();
     </script>
+    @if ($aberta)
+        @include('components.doacao-script')
+    @endif
 @endsection

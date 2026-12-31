@@ -22,14 +22,18 @@ final class AsaasWebhookService
     public const EVENTO_ESTORNADO = 'PAYMENT_REFUNDED';
     public const EVENTO_ESTORNADO_PARCIAL = 'PAYMENT_PARTIALLY_REFUNDED';
 
-    private DoacaoCampanhaService $doacoes;
+    /** @var list<DoacaoCampanhaService> */
+    private array $campanhas;
     private string $webhookToken;
 
     public function __construct(
         ?DoacaoCampanhaService $doacoes = null,
-        ?string $webhookToken = null
+        ?string $webhookToken = null,
+        ?DoacaoCampanhaService $cestas = null
     ) {
-        $this->doacoes = $doacoes ?? new DoacaoCampanhaService();
+        $this->campanhas = $doacoes === null && $cestas === null
+            ? [new DoacaoCampanhaService(), DoacaoCampanhaService::cestasBasicas()]
+            : array_values(array_filter([$doacoes, $cestas]));
         $this->webhookToken = trim($webhookToken ?? (string) Env::get('ASAAS_WEBHOOK_TOKEN', ''));
     }
 
@@ -110,7 +114,7 @@ final class AsaasWebhookService
             }
 
             $liquidoCentavos = (int) round((float) $payment['netValue'] * 100);
-            $aplicado = $this->doacoes->creditar($eventoId, $paymentId, $liquidoCentavos);
+            $aplicado = $this->aplicarNaCampanha(static fn (DoacaoCampanhaService $d): bool => $d->creditar($eventoId, $paymentId, $liquidoCentavos));
 
             return [
                 'status' => 200,
@@ -119,7 +123,7 @@ final class AsaasWebhookService
         }
 
         if ($evento === self::EVENTO_ESTORNADO) {
-            $aplicado = $this->doacoes->estornar($eventoId, $paymentId);
+            $aplicado = $this->aplicarNaCampanha(static fn (DoacaoCampanhaService $d): bool => $d->estornar($eventoId, $paymentId));
 
             return [
                 'status' => 200,
@@ -136,7 +140,7 @@ final class AsaasWebhookService
                 ];
             }
 
-            $aplicado = $this->doacoes->estornarParcial($eventoId, $paymentId, $estornadoCentavos);
+            $aplicado = $this->aplicarNaCampanha(static fn (DoacaoCampanhaService $d): bool => $d->estornarParcial($eventoId, $paymentId, $estornadoCentavos));
 
             return [
                 'status' => 200,
@@ -149,6 +153,28 @@ final class AsaasWebhookService
             'status' => 200,
             'body' => ['ok' => true, 'aplicado' => false],
         ];
+    }
+
+    /**
+     * Oferece o evento a cada campanha: só a dona da cobrança o aplica. Um arquivo ilegível em uma
+     * campanha não impede a outra, mas, se nenhuma aplicar, o erro volta para o Asaas reenviar.
+     *
+     * @param callable(DoacaoCampanhaService): bool $aplicar
+     */
+    private function aplicarNaCampanha(callable $aplicar): bool
+    {
+        $falha = null;
+        foreach ($this->campanhas as $campanha) {
+            try {
+                if ($aplicar($campanha)) {
+                    return true;
+                }
+            } catch (RuntimeException $e) {
+                $falha = $e;
+            }
+        }
+
+        return $falha === null ? false : throw $falha;
     }
 
     /**

@@ -4,6 +4,8 @@
 - **Issue desta spec:** [#19](https://github.com/ibnp-guapo/website/issues/19)
 - **Implementação:** issues [#20](https://github.com/ibnp-guapo/website/issues/20) a [#27](https://github.com/ibnp-guapo/website/issues/27)
 
+> O formulário, a cobrança, o webhook e o limite de pedidos também atendem à campanha de cestas básicas ([Spec 28](28-campanha-cestas-basicas.md)).
+
 ## 1. Objetivo & Escopo
 
 ### Contexto

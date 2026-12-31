@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Ação Social & Projetos Comunitários | IBNP')
-@section('meta_description', 'Conheça as ações sociais da IBNP em Guapó-GO (Natal Sem Fome, Coral e Guia de Chegada), a campanha para terminar as salas do Centro Educacional e a Escola Nova Esperança, que apoiamos em Angola.')
+@section('meta_description', 'Conheça as ações sociais da IBNP em Guapó-GO (Natal Sem Fome, Coral e Guia de Chegada), as campanhas de cestas básicas e do Centro Educacional e a Escola Nova Esperança, que apoiamos em Angola.')
 
 @section('content')
     <!-- Header Hero Ação Social (Warm Fellowship Design) -->
@@ -33,6 +33,8 @@
     </section>
 
     @include('components.campanha-centro')
+
+    @include('components.campanha-cestas')
 
     <!-- Resumo de Pilares Estruturantes -->
     <section class="py-10 bg-surface-pure border-b border-outline-variant/30">

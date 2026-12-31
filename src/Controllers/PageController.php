@@ -27,7 +27,8 @@ final class PageController
         ?BladeViewRenderer $renderer = null,
         ?string $baseDir = null,
         ?DoacaoCampanhaService $doacoes = null,
-        ?AsaasClient $asaas = null
+        ?AsaasClient $asaas = null,
+        private readonly ?DoacaoCampanhaService $cestas = null
     ) {
         $this->doacoes = $doacoes;
         $this->asaas = $asaas;
@@ -97,19 +98,30 @@ final class PageController
         echo $this->renderer->render('pages.acao-social', [
             'currentRoute' => '/acao-social',
             'campanha' => $this->campanhaCentro(),
+            'cestas' => $this->resumo(fn (): DoacaoCampanhaService => $this->cestas ?? DoacaoCampanhaService::cestasBasicas()),
         ]);
     }
 
     /**
      * Situação da campanha do Centro Educacional para a chamada na home e em Ação Social (Spec 27, 6.7).
-     * Uma falha nos dados da campanha tira a barra, mas nunca derruba a página.
      *
-     * @return array{situacao: string, total: array{meta: int, creditado: int, percentual: int}|null}
+     * @return array<string, mixed>
      */
     private function campanhaCentro(): array
     {
+        return $this->resumo(fn (): DoacaoCampanhaService => $this->doacoes ?? new DoacaoCampanhaService());
+    }
+
+    /**
+     * Situação e progresso de uma campanha. Uma falha nos dados tira a barra, mas nunca derruba a página.
+     *
+     * @param callable(): DoacaoCampanhaService $abrir
+     * @return array<string, mixed> situacao, total (null se ilegível) e o restante do progresso
+     */
+    private function resumo(callable $abrir): array
+    {
         try {
-            $progresso = ($this->doacoes ?? new DoacaoCampanhaService())->progresso();
+            $progresso = $abrir()->progresso();
         } catch (RuntimeException) {
             return ['situacao' => 'indisponivel', 'total' => null];
         }
@@ -122,8 +134,7 @@ final class PageController
                 $asaas->configurado() && !$asaas->ambienteDeTeste() => 'aberta',
                 default => 'em_breve',
             },
-            'total' => $progresso['total'],
-        ];
+        ] + $progresso;
     }
 
     /**

@@ -35,6 +35,10 @@ jobs:
         run: |
           python scripts/validate_centro_educacional.py
 
+      - name: Validar Campanha de Cestas Básicas (JSON Schema)
+        run: |
+          python scripts/validate_cestas_basicas.py
+
   validate-php:
     name: Validar PHP & Composer
     runs-on: ubuntu-latest

@@ -8,7 +8,8 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Registro das doações da campanha do Centro Educacional (Spec 27, seções 4 e 6).
+ * Registro das doações de uma campanha (Spec 27, seções 4 e 6, e Spec 28).
+ * Sem parâmetros, é a do Centro Educacional; cestasBasicas() dá a das cestas.
  *
  * As barras são sempre calculadas a partir das alocações gravadas nas doações, sem contador
  * separado. O arquivo não guarda nome, e-mail nem CPF/CNPJ do doador.
@@ -21,12 +22,17 @@ final class DoacaoCampanhaService
     public const ESTORNADA = 'estornada';
 
     private string $arquivo;
-    private RateioCampanha $rateio;
+    private Rateio $rateio;
 
-    public function __construct(?string $arquivo = null, ?RateioCampanha $rateio = null)
+    public function __construct(?string $arquivo = null, ?Rateio $rateio = null)
     {
         $this->arquivo = $arquivo ?? dirname(__DIR__, 2) . '/storage/data/doacoes_centro_educacional.json';
         $this->rateio = $rateio ?? RateioCampanha::carregar();
+    }
+
+    public static function cestasBasicas(): self
+    {
+        return new self(dirname(__DIR__, 2) . '/storage/data/doacoes_cestas_basicas.json', RateioCestas::carregar());
     }
 
     /**

@@ -8,7 +8,7 @@ use App\Exceptions\AsaasApiException;
 use DateTimeImmutable;
 
 /**
- * Orquestra a criação de cobranças PIX da campanha do Centro Educacional (Spec 27, seções 5, 6, 7 e 9).
+ * Orquestra a criação de cobranças PIX das campanhas (Spec 27, seções 5, 6, 7 e 9, e Spec 28).
  *
  * As chamadas ao Asaas acontecem sempre fora da trava de arquivo.
  * Nenhum dado pessoal do doador (nome, e-mail, CPF/CNPJ) é gravado no site.
@@ -19,7 +19,7 @@ final class CobrancaCampanhaService
 
     private AsaasClient $asaas;
     private DoacaoCampanhaService $doacoes;
-    private RateioCampanha $rateio;
+    private Rateio $rateio;
 
     private ?LimiteDoacoes $limite;
 
@@ -36,10 +36,13 @@ final class CobrancaCampanhaService
     public function __construct(
         ?AsaasClient $asaas = null,
         ?DoacaoCampanhaService $doacoes = null,
-        ?RateioCampanha $rateio = null,
+        ?Rateio $rateio = null,
         ?callable $geradorId = null,
         ?callable $relogio = null,
-        ?LimiteDoacoes $limite = null
+        ?LimiteDoacoes $limite = null,
+        private readonly string $descricao = 'Doação para o Centro Educacional: %s',
+        private readonly string $prefixo = 'centro',
+        private readonly string $nomePadrao = AsaasClient::NOME_PADRAO_DOADOR
     ) {
         $this->limite = $limite;
         $this->rateio = $rateio ?? RateioCampanha::carregar();
@@ -97,11 +100,11 @@ final class CobrancaCampanhaService
 
         $idDoacao = ($this->geradorId)();
         $nomeDestino = $this->rateio->nomeDestino($tipoDestino, $idDestino);
-        $descricao = "Doação para o Centro Educacional: {$nomeDestino}";
-        $referenciaExterna = "centro-{$idDoacao}";
+        $descricao = sprintf($this->descricao, $nomeDestino);
+        $referenciaExterna = "{$this->prefixo}-{$idDoacao}";
 
         try {
-            $customerId = $this->asaas->criarCustomer($email, $cpfCnpj, $nome);
+            $customerId = $this->asaas->criarCustomer($email, $cpfCnpj, trim((string) $nome) !== '' ? $nome : $this->nomePadrao);
             $cobranca = $this->asaas->criarCobrancaPix(
                 $customerId,
                 $valorCentavos,

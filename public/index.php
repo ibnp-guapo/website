@@ -124,6 +124,26 @@ $router->post('/webhooks/asaas', function () use ($asaasWebhookController): void
     $asaasWebhookController->receber();
 });
 
+// Rota 13: Campanha de arrecadação do Centro Educacional (Spec 27)
+$router->get('/centro-educacional', function (): void {
+    (new \App\Controllers\CentroEducacionalController())->index();
+});
+
+// Rota 13.1: Cria a cobrança PIX da doação (POST)
+$router->post('/centro-educacional/doar', function (): void {
+    (new \App\Controllers\CentroEducacionalController())->doar($_POST);
+});
+
+// Quem abre o endereço do formulário direto volta para a campanha
+$router->get('/centro-educacional/doar', function (): void {
+    header('Location: /centro-educacional', true, 302);
+});
+
+// Rota 13.2: QR Code e copia-e-cola de uma doação
+$router->get('/centro-educacional/pix/([a-f0-9]+)', function (string $id): void {
+    (new \App\Controllers\CentroEducacionalController())->pix($id);
+});
+
 // Tratamento 404 (Not Found)
 $router->set404(function () use ($pageController): void {
     $pageController->notFound();

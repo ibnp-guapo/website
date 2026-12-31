@@ -174,6 +174,22 @@ final class DoacaoCampanhaService
     }
 
     /**
+     * Localiza uma doação pelo id gerado no site.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function buscar(string $id): ?array
+    {
+        foreach ($this->ler()['doacoes'] as $doacao) {
+            if ($doacao['id'] === $id) {
+                return $doacao;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Indica se existe uma cobrança pendente desta campanha para o payment_id informado.
      */
     public function existeCobrancaPendente(string $asaasPaymentId): bool

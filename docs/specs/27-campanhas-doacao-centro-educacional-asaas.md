@@ -222,7 +222,8 @@ Comportamento do Asaas a considerar:
 | Rota | Função |
 | :--- | :--- |
 | `GET /centro-educacional` | Página da campanha |
-| `POST /centro-educacional/doar` | Valida, cria a cobrança e mostra o QR Code |
+| `POST /centro-educacional/doar` | Valida, cria a cobrança e redireciona (303) para a página do PIX |
+| `GET /centro-educacional/pix/{id}` | QR Code e copia-e-cola da doação. Recarregar não cria outra cobrança |
 | `POST /webhooks/asaas` | Recebe os eventos do Asaas |
 
 ### 6.2 Arquivos
@@ -264,7 +265,18 @@ Doações, créditos e eventos ficam no mesmo arquivo para que uma única grava�
 - Formulário: valor, destino, e-mail, CPF/CNPJ e nome (opcional).
 - Depois de criar a cobrança: QR Code, copia-e-cola e o aviso da seção 4.
 - Informa o uso da sobra: *"Se a arrecadação passar da meta, o valor a mais será usado na mesma obra."*
+- Valores prontos: R$ 10, 20, 50 e 100, mais o campo para digitar outro.
+- A página do PIX é sempre `noindex` e, depois do pagamento, mostra o agradecimento.
 - Segue o design system do portal e a WCAG 2.1 AA. As barras têm nome e valor acessíveis.
+
+### 6.5 Estados da página
+| Situação | O que a página mostra |
+| :--- | :--- |
+| `ASAAS_API_KEY` ou `ASAAS_API_URL` vazia | Barras e "As doações abrem em breve", sem formulário, `noindex` |
+| `ASAAS_API_URL` diferente da produção | Formulário com aviso de ambiente de teste, `noindex` |
+| Produção configurada | Formulário normal, indexável |
+| Meta atingida | Agradecimento, sem formulário |
+| Arquivo de doações ilegível | Aviso de indisponibilidade, HTTP 503 |
 
 ---
 

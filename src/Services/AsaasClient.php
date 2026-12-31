@@ -23,6 +23,7 @@ final class AsaasClient
 {
     public const NOME_PADRAO_DOADOR = 'Doador do Centro Educacional';
     public const USER_AGENT = 'IBNP-Guapo-Website/1.0';
+    private const HOST_PRODUCAO = 'api.asaas.com';
     private const TIMEOUT_SEGUNDOS = 15;
     private const CONNECT_TIMEOUT_SEGUNDOS = 5;
 
@@ -46,6 +47,19 @@ final class AsaasClient
         $this->apiUrl = rtrim(trim($apiUrl ?? (string) Env::get('ASAAS_API_URL', '')), '/');
         $this->transporte = $transporte;
         $this->userAgent = trim($userAgent) !== '' ? trim($userAgent) : self::USER_AGENT;
+    }
+
+    public function configurado(): bool
+    {
+        return $this->apiKey !== '' && $this->apiUrl !== '';
+    }
+
+    /**
+     * Qualquer endereço que não seja o de produção é tratado como teste.
+     */
+    public function ambienteDeTeste(): bool
+    {
+        return parse_url($this->apiUrl, PHP_URL_HOST) !== self::HOST_PRODUCAO;
     }
 
     /**

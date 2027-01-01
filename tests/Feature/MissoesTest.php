@@ -293,10 +293,11 @@ final class MissoesTest extends TestCase
         );
     }
 
-    public function testDestaquesDasDuasCampanhasSeRevezamEmAcaoSocial(): void
+    public function testCadaDestaqueFicaEmAcaoSocialAteOSeuPrazo(): void
     {
         foreach ([
-            '2027-05-09T23:00:00-03:00' => [1, 0],
+            '2027-01-05T12:00:00-03:00' => [1, 1],
+            '2027-05-09T23:00:00-03:00' => [1, 1],
             '2027-05-10T00:00:00-03:00' => [0, 1],
             '2027-09-12T23:59:00-03:00' => [0, 1],
             '2027-09-13T00:00:00-03:00' => [0, 0],
@@ -305,10 +306,6 @@ final class MissoesTest extends TestCase
             $html = $this->paginaDoSite('acaoSocial');
             $this->assertSame($esperado, [substr_count($html, 'href="/missoes-estaduais"'), substr_count($html, 'href="/missoes-mundiais"')], $agora);
         }
-
-        // A página funciona antes de o destaque entrar
-        $this->agora = '2027-01-05T12:00:00-03:00';
-        $this->assertStringContainsString('<form', $this->capturar(fn (): int => $this->controllerMundiais()->index())[1]);
     }
 
     private function mundiais(): DoacaoCampanhaService

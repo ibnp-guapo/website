@@ -11,7 +11,7 @@ def validar(campanha, validator):
         return erros
 
     datas = [o['data'] for o in campanha['ofertasForaDoSite']]
-    for texto in [campanha['prazo'], campanha.get('destaqueDesde', campanha['prazo']), *datas]:
+    for texto in [campanha['prazo'], *datas]:
         try:
             date.fromisoformat(texto)
         except ValueError:

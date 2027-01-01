@@ -25,11 +25,6 @@
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
-    "destaqueDesde": {
-      "description": "Dia em que o destaque entra em Ação Social. Sem ele, aparece desde já. A página funciona antes disso.",
-      "type": "string",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    },
     "continentes": {
       "description": "Países com missionários da JAMI, conforme jami.com.br/missionarios. Só o nome do país.",
       "type": "object",

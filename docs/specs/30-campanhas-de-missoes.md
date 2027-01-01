@@ -21,7 +21,7 @@ O que não estiver aqui segue as Specs [27](27-campanhas-doacao-centro-educacion
 `data/missoes-estaduais/campanha.json` e `data/missoes-mundiais/campanha.json`, conferidos no CI por `scripts/validate_missoes.py`: ano, meta, prazo, lugares e `ofertasForaDoSite`.
 
 - **Oferta do culto ou da chave PIX da igreja:** acrescentar uma linha em `ofertasForaDoSite`, com data e valor em centavos, sem nome. Não lançar o que entrou pela página, para não contar duas vezes.
-- **Ano novo:** trocar `ano`, `metaCentavos`, `prazo` e `destaqueDesde`, e esvaziar `ofertasForaDoSite`. Cada ano grava em `storage/data/doacoes_missoes_<tipo>_<ano>.json`, e a barra começa do zero. O webhook continua aceitando estorno e pagamento atrasado dos anos anteriores.
+- **Ano novo:** trocar `ano`, `metaCentavos` e `prazo`, e esvaziar `ofertasForaDoSite`. Cada ano grava em `storage/data/doacoes_missoes_<tipo>_<ano>.json`, e a barra começa do zero. O webhook continua aceitando estorno e pagamento atrasado dos anos anteriores.
 - **Cidades:** só o nome. Relatórios financeiros da convenção são internos: valores por missão, saldos, dívidas e nomes de pessoas não entram no site nem no repositório.
 - **Países:** os que têm missionários na lista pública de [jami.com.br/missionarios](https://jami.com.br/missionarios/), consultada em 01/01/2027, sem o Brasil. Nomes de missionários ficam só no site da JAMI.
 
@@ -41,7 +41,7 @@ As duas usam `RateioMissoes`, `MissoesController` e `views/layouts/missoes.blade
 
 ## 5. Onde aparece
 
-- **Ação Social:** um destaque por vez. O de Missões Estaduais vai até 9 de maio, e o de Missões Mundiais entra em 10 de maio (`destaqueDesde`) e sai depois de 12 de setembro. As duas páginas recebem ofertas desde já.
+- **Ação Social:** um destaque para cada campanha, depois das cestas básicas, primeiro Missões Estaduais. Cada um sai sozinho depois do prazo ou se os dados estiverem ilegíveis.
 - **`sitemap.xml`.** Não entram na página inicial nem nos menus.
 
 ## 6. Critérios de aceite
@@ -50,6 +50,6 @@ As duas usam `RateioMissoes`, `MissoesController` e `views/layouts/missoes.blade
 - [x] Meta ultrapassada mantém o formulário aberto.
 - [x] Prazo respeitado na página e no servidor.
 - [x] Cada pagamento sobe só a barra da sua campanha.
-- [x] Destaques se revezam em Ação Social.
+- [x] Cada destaque sai de Ação Social depois do prazo da sua campanha.
 - [ ] Lista de cidades confirmada com a regional.
 - [ ] Primeira oferta real conferida em produção, em cada campanha.

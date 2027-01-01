@@ -38,7 +38,7 @@
 
     @include('components.campanha-cestas')
 
-    {{-- Cada uma entra e sai sozinha, conforme as datas da campanha --}}
+    {{-- Cada uma sai sozinha depois do prazo. A de prazo mais próximo vem primeiro --}}
     @if ($missoes['em_destaque'] ?? false)
         @include('components.campanha-missoes', [
             'm' => $missoes, 'rota' => '/missoes-estaduais', 'fundo' => 'bg-primary', 'titulo' => 'Goiás também é campo missionário',

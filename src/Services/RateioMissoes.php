@@ -117,7 +117,7 @@ final class RateioMissoes implements Rateio
             'encerrada' => $dias < 0,
             // Nas outras campanhas, este campo fecha o formulário. Aqui, quem fecha é o prazo
             'meta_atingida' => false,
-            'em_destaque' => $dias >= 0 && $hoje->format('Y-m-d') >= ($this->campanha['destaqueDesde'] ?? ''),
+            'em_destaque' => $dias >= 0,
             // Cidades nas estaduais, e países por continente nas mundiais
             'lugares' => $this->campanha['cidades'] ?? $this->campanha['continentes'],
         ];

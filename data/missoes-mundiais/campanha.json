@@ -2,7 +2,6 @@
   "ano": 2027,
   "metaCentavos": 260000,
   "prazo": "2027-09-12",
-  "destaqueDesde": "2027-05-10",
   "continentes": {
     "África": ["Angola", "Guiné-Bissau", "Moçambique", "Togo"],
     "Américas": ["Bolívia", "Estados Unidos", "Paraguai", "Peru", "República Dominicana", "Uruguai"],

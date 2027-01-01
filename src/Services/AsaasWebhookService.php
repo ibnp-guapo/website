@@ -33,18 +33,18 @@ final class AsaasWebhookService
         ?string $webhookToken = null,
         ?DoacaoCampanhaService $cestas = null,
         ?AdocaoService $adocoes = null,
-        ?DoacaoCampanhaService $missoes = null
+        ?DoacaoCampanhaService $missoes = null,
+        ?DoacaoCampanhaService $mundiais = null
     ) {
-        $padrao = $doacoes === null && $cestas === null && $adocoes === null && $missoes === null;
+        $padrao = $doacoes === null && $cestas === null && $adocoes === null && $missoes === null && $mundiais === null;
         $this->adocoes = $padrao ? new AdocaoService() : $adocoes;
         $this->campanhas = $padrao
             ? [
                 new DoacaoCampanhaService(),
                 DoacaoCampanhaService::cestasBasicas(),
-                DoacaoCampanhaService::missoesEstaduais(),
-                ...DoacaoCampanhaService::missoesDeOutrosAnos(),
+                ...DoacaoCampanhaService::todasAsMissoes(),
             ]
-            : array_values(array_filter([$doacoes, $cestas, $missoes]));
+            : array_values(array_filter([$doacoes, $cestas, $missoes, $mundiais]));
         $this->webhookToken = trim($webhookToken ?? (string) Env::get('ASAAS_WEBHOOK_TOKEN', ''));
     }
 

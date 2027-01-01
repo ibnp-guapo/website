@@ -198,6 +198,23 @@ $router->get('/missoes-estaduais/pix/([a-f0-9]+)/situacao', function (string $id
     (new \App\Controllers\MissoesEstaduaisController())->situacao($id);
 });
 
+// Rota 17: Campanha anual de Missões Mundiais (Spec 30), no mesmo padrão da rota 13
+$router->get('/missoes-mundiais', function (): void {
+    (new \App\Controllers\MissoesMundiaisController())->index();
+});
+$router->post('/missoes-mundiais/doar', function (): void {
+    (new \App\Controllers\MissoesMundiaisController())->doar($_POST);
+});
+$router->get('/missoes-mundiais/doar', function (): void {
+    header('Location: /missoes-mundiais', true, 302);
+});
+$router->get('/missoes-mundiais/pix/([a-f0-9]+)', function (string $id): void {
+    (new \App\Controllers\MissoesMundiaisController())->pix($id);
+});
+$router->get('/missoes-mundiais/pix/([a-f0-9]+)/situacao', function (string $id): void {
+    (new \App\Controllers\MissoesMundiaisController())->situacao($id);
+});
+
 // Tratamento 404 (Not Found)
 $router->set404(function () use ($pageController): void {
     $pageController->notFound();

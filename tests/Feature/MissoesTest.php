@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Feature;
 
+use App\Controllers\MissoesController;
 use App\Controllers\MissoesEstaduaisController;
+use App\Controllers\MissoesMundiaisController;
 use App\Controllers\PageController;
 use App\Services\AdocaoService;
 use App\Services\AsaasClient;
@@ -16,8 +18,8 @@ use App\Services\RateioMissoes;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
-/** Contas, prazo, página, webhook e divulgação da campanha de Missões Estaduais (Spec 30). */
-final class MissoesEstaduaisTest extends TestCase
+/** Contas, prazo, página, webhook e divulgação das campanhas de Missões Estaduais e Mundiais (Spec 30). */
+final class MissoesTest extends TestCase
 {
     private const PRODUCAO = 'https://api.asaas.com/v3';
     private const DOACAO = [
@@ -90,11 +92,11 @@ final class MissoesEstaduaisTest extends TestCase
     {
         $raiz = dirname(__DIR__, 2);
         $pagina = (string) preg_replace('/<(script|style)\b.*?<\/\1>/s', '', $this->abrir()[1]);
-        $spec = (string) file_get_contents($raiz . '/docs/specs/30-missoes-estaduais.md');
+        $spec = (string) file_get_contents($raiz . '/docs/specs/30-campanhas-de-missoes.md');
 
         // Relatórios da convenção são internos: só meta, barra, mínimo e botões podem aparecer
         preg_match_all('/R\$\s*(\d+(?:\.\d{3})*(?:,\d{2})?)/u', $pagina . $spec, $valores);
-        $this->assertSame([], array_values(array_diff($valores[1], ['1.800,00', '1.800', '0,00', '10', '20', '50', '100', '200'])));
+        $this->assertSame([], array_values(array_diff($valores[1], ['1.800,00', '1.800', '2.600', '0,00', '10', '20', '50', '100', '200'])));
         $this->assertDoesNotMatchRegularExpression('/\b(Pr\.|Pra\.|Pastor|Pastora) \p{Lu}/u', $pagina . $spec);
 
         $dados = json_decode((string) file_get_contents($raiz . '/data/missoes-estaduais/campanha.json'), true);
@@ -208,11 +210,11 @@ final class MissoesEstaduaisTest extends TestCase
     public function testWebhookPadraoConheceACampanhaECadaAnoTemArquivoProprio(): void
     {
         $propriedade = new \ReflectionProperty(AsaasWebhookService::class, 'campanhas');
-        $this->assertGreaterThanOrEqual(3, count($propriedade->getValue(new AsaasWebhookService())));
+        $this->assertGreaterThanOrEqual(4, count($propriedade->getValue(new AsaasWebhookService())));
 
         $arquivo = new \ReflectionMethod(DoacaoCampanhaService::class, 'arquivoMissoes');
-        $this->assertStringEndsWith('/storage/data/doacoes_missoes_estaduais_2027.json', $arquivo->invoke(null, '2027'));
-        $this->assertNotSame($arquivo->invoke(null, '2027'), $arquivo->invoke(null, '2028'));
+        $this->assertStringEndsWith('/storage/data/doacoes_missoes_estaduais_2027.json', $arquivo->invoke(null, 'estaduais', '2027'));
+        $this->assertStringEndsWith('/storage/data/doacoes_missoes_mundiais_2028.json', $arquivo->invoke(null, 'mundiais', '2028'));
     }
 
     public function testEstornoDeAnoAnteriorNaoMexeNoAnoNovo(): void
@@ -253,6 +255,77 @@ final class MissoesEstaduaisTest extends TestCase
         $this->assertStringNotContainsString($destaque, $this->paginaDoSite('acaoSocial'));
     }
 
+    public function testMundiaisTemMetaPrazoPaisesERotasProprias(): void
+    {
+        $raiz = dirname(__DIR__, 2);
+        $dados = json_decode((string) file_get_contents($raiz . '/data/missoes-mundiais/campanha.json'), true);
+        $this->assertSame([260000, '2027-09-12'], [$dados['metaCentavos'], $dados['prazo']]);
+        $this->assertSame('2027-09-12', (new DateTimeImmutable('second sunday of september 2027'))->format('Y-m-d'));
+
+        $index = (string) file_get_contents($raiz . '/public/index.php');
+        foreach (["get('/missoes-mundiais'", "post('/missoes-mundiais/doar'", "get('/missoes-mundiais/pix/([a-f0-9]+)'", "get('/missoes-mundiais/pix/([a-f0-9]+)/situacao'"] as $rota) {
+            $this->assertStringContainsString($rota, $index);
+        }
+        $this->assertStringContainsString('<loc>https://ibnpguapo.org.br/missoes-mundiais</loc>', (string) file_get_contents($raiz . '/public/sitemap.xml'));
+        $this->assertFileExists($raiz . '/public/assets/images/og-missoes-mundiais.jpg');
+
+        [$status, $html] = $this->capturar(fn (): int => $this->controllerMundiais()->index());
+        $this->assertSame(200, $status);
+        foreach (['R$ 2.600,00', 'até 12/09/2027', 'África', 'Moçambique', 'JAMI', 'https://jami.com.br/', 'action="/missoes-mundiais/doar"', '55 ofertas assim completam a meta', 'rel="canonical" href="https://ibnpguapo.org.br/missoes-mundiais"'] as $texto) {
+            $this->assertStringContainsString($texto, $html);
+        }
+        foreach (['Estaduais', 'CBN-GO', 'missoes-estaduais'] as $daOutra) {
+            $this->assertStringNotContainsString($daOutra, $html);
+        }
+        $this->assertStringNotContainsString('undiais', $this->abrir()[1]);
+    }
+
+    public function testOfertaParaMundiaisNaoMexeNasEstaduais(): void
+    {
+        $this->assertSame(303, $this->capturar(fn (): int => $this->controllerMundiais()->doar(self::DOACAO))[0]);
+        $this->assertSame('Oferta para Missões Mundiais 2027', $this->chamadas[1]['description']);
+        $this->assertStringStartsWith('mundiais-', $this->chamadas[1]['externalReference']);
+
+        $this->assertTrue($this->webhook('evt_m', 'PAYMENT_RECEIVED', 'pay_1', 48.01));
+        $this->assertSame(
+            [0, 4801],
+            [$this->missoes()->progresso()['total']['creditado'], $this->mundiais()->progresso()['total']['creditado']]
+        );
+    }
+
+    public function testDestaquesDasDuasCampanhasSeRevezamEmAcaoSocial(): void
+    {
+        foreach ([
+            '2027-05-09T23:00:00-03:00' => [1, 0],
+            '2027-05-10T00:00:00-03:00' => [0, 1],
+            '2027-09-12T23:59:00-03:00' => [0, 1],
+            '2027-09-13T00:00:00-03:00' => [0, 0],
+        ] as $agora => $esperado) {
+            $this->agora = $agora;
+            $html = $this->paginaDoSite('acaoSocial');
+            $this->assertSame($esperado, [substr_count($html, 'href="/missoes-estaduais"'), substr_count($html, 'href="/missoes-mundiais"')], $agora);
+        }
+
+        // A página funciona antes de o destaque entrar
+        $this->agora = '2027-01-05T12:00:00-03:00';
+        $this->assertStringContainsString('<form', $this->capturar(fn (): int => $this->controllerMundiais()->index())[1]);
+    }
+
+    private function mundiais(): DoacaoCampanhaService
+    {
+        $campanha = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/data/missoes-mundiais/campanha.json'), true);
+
+        return new DoacaoCampanhaService(
+            $this->base . '.mundiais',
+            new RateioMissoes($campanha, fn (): DateTimeImmutable => new DateTimeImmutable($this->agora), RateioMissoes::MUNDIAIS)
+        );
+    }
+
+    private function controllerMundiais(): MissoesController
+    {
+        return new MissoesMundiaisController($this->asaas(), $this->mundiais(), null, new LimiteDoacoes($this->base . '.limite'));
+    }
+
     private function missoes(): DoacaoCampanhaService
     {
         return new DoacaoCampanhaService(
@@ -285,7 +358,7 @@ final class MissoesEstaduaisTest extends TestCase
 
     private function webhook(string $id, string $evento, string $pagamento, float $liquido): bool
     {
-        $resposta = (new AsaasWebhookService($this->centro(), 'token', $this->cestas(), $this->adocoes(), $this->missoes()))
+        $resposta = (new AsaasWebhookService($this->centro(), 'token', $this->cestas(), $this->adocoes(), $this->missoes(), $this->mundiais()))
             ->processar('token', (string) json_encode([
                 'id' => $id,
                 'event' => $evento,
@@ -314,15 +387,20 @@ final class MissoesEstaduaisTest extends TestCase
     private function paginaDoSite(string $pagina): string
     {
         return $this->capturar(function () use ($pagina): int {
-            (new PageController(null, null, $this->centro(), new AsaasClient('x', self::PRODUCAO), $this->cestas(), $this->adocoes(), $this->missoes()))->{$pagina}();
+            (new PageController(null, null, $this->centro(), new AsaasClient('x', self::PRODUCAO), $this->cestas(), $this->adocoes(), $this->missoes(), $this->mundiais()))->{$pagina}();
 
             return 200;
         })[1];
     }
 
-    private function controller(string $pagamento = 'pay_1'): MissoesEstaduaisController
+    private function controller(string $pagamento = 'pay_1'): MissoesController
     {
-        $asaas = new AsaasClient('chave-de-mentira-123', self::PRODUCAO, function (string $metodo, string $url, array $headers, ?string $corpo) use ($pagamento): array {
+        return new MissoesEstaduaisController($this->asaas($pagamento), $this->missoes(), null, new LimiteDoacoes($this->base . '.limite'));
+    }
+
+    private function asaas(string $pagamento = 'pay_1'): AsaasClient
+    {
+        return new AsaasClient('chave-de-mentira-123', self::PRODUCAO, function (string $metodo, string $url, array $headers, ?string $corpo) use ($pagamento): array {
             if ($metodo === 'POST') {
                 $this->chamadas[] = json_decode((string) $corpo, true);
             }
@@ -333,8 +411,6 @@ final class MissoesEstaduaisTest extends TestCase
                 default => ['encodedImage' => 'aW1hZ2Vt', 'payload' => 'codigo-pix', 'expirationDate' => '2028-01-14 23:59:59'],
             })];
         });
-
-        return new MissoesEstaduaisController($asaas, $this->missoes(), null, new LimiteDoacoes($this->base . '.limite'));
     }
 
     /**

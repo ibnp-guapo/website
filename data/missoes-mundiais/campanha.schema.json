@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Campanha anual de Missões Mundiais (Spec 30)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ano",
+    "metaCentavos",
+    "prazo",
+    "continentes",
+    "ofertasForaDoSite"
+  ],
+  "properties": {
+    "ano": {
+      "description": "Cada ano tem o seu arquivo de doações no servidor. Trocar o ano começa a barra do zero.",
+      "type": "integer",
+      "minimum": 2027
+    },
+    "metaCentavos": {
+      "type": "integer",
+      "minimum": 10000
+    },
+    "prazo": {
+      "description": "Último dia da campanha, incluído inteiro, no horário de Brasília.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "destaqueDesde": {
+      "description": "Dia em que o destaque entra em Ação Social. Sem ele, aparece desde já. A página funciona antes disso.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "continentes": {
+      "description": "Países com missionários da JAMI, conforme jami.com.br/missionarios. Só o nome do país.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 3,
+          "pattern": "^[^0-9$]+$"
+        }
+      }
+    },
+    "ofertasForaDoSite": {
+      "description": "Ofertas para Missões Mundiais recebidas no culto ou na chave PIX da igreja, da mais antiga para a mais nova. Sem nomes.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "centavos"
+        ],
+        "properties": {
+          "data": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "centavos": {
+            "type": "integer",
+            "minimum": 100
+          }
+        }
+      }
+    }
+  }
+}

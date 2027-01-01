@@ -38,9 +38,18 @@
 
     @include('components.campanha-cestas')
 
-    {{-- Sai sozinha depois do prazo --}}
-    @if (in_array($missoes['situacao'], ['aberta', 'em_breve'], true))
-        @include('components.campanha-missoes')
+    {{-- Cada uma entra e sai sozinha, conforme as datas da campanha --}}
+    @if ($missoes['em_destaque'] ?? false)
+        @include('components.campanha-missoes', [
+            'm' => $missoes, 'rota' => '/missoes-estaduais', 'fundo' => 'bg-primary', 'titulo' => 'Goiás também é campo missionário',
+            'texto' => 'sustento dos missionários em Goiás e plantação de novas igrejas, com a CBN-GO.',
+        ])
+    @endif
+    @if ($mundiais['em_destaque'] ?? false)
+        @include('components.campanha-missoes', [
+            'm' => $mundiais, 'rota' => '/missoes-mundiais', 'fundo' => 'bg-on-surface', 'titulo' => 'De Guapó até os confins da terra',
+            'texto' => 'missionários batistas nacionais em outros países, com a JAMI.',
+        ])
     @endif
 
     <!-- Resumo de Pilares Estruturantes -->

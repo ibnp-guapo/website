@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 /**
  * Registro das doações de uma campanha (Spec 27, seções 4 e 6, e Spec 28).
- * Sem parâmetros, é a do Centro Educacional; cestasBasicas() dá a das cestas, e missoesEstaduais(), a de missões.
+ * Sem parâmetros, é a do Centro Educacional; cestasBasicas() dá a das cestas, e missoes(), as de missões.
  *
  * As barras são sempre calculadas a partir das alocações gravadas nas doações, sem contador
  * separado. O arquivo não guarda nome, e-mail nem CPF/CNPJ do doador.
@@ -44,29 +44,35 @@ final class DoacaoCampanhaService
     /**
      * Cada ano tem o seu arquivo, para a campanha seguinte começar do zero sem perder a anterior (Spec 30).
      */
-    public static function missoesEstaduais(): self
+    public static function missoes(string $tipo): self
     {
-        $rateio = RateioMissoes::carregar();
+        $rateio = RateioMissoes::carregar($tipo);
 
-        return new self(self::arquivoMissoes((string) $rateio->ano), $rateio);
+        return new self(self::arquivoMissoes($tipo, (string) $rateio->ano), $rateio);
     }
 
     /**
-     * Campanhas de Missões Estaduais de outros anos que já receberam doações, para estornos e pagamentos atrasados.
+     * Campanhas de missões deste ano e as de outros anos que já receberam doações, para estornos e pagamentos atrasados.
      *
      * @return list<self>
      */
-    public static function missoesDeOutrosAnos(): array
+    public static function todasAsMissoes(): array
     {
-        $rateio = RateioMissoes::carregar();
-        $arquivos = array_diff(glob(self::arquivoMissoes('*')) ?: [], [self::arquivoMissoes((string) $rateio->ano)]);
+        $campanhas = [];
+        foreach (array_keys(RateioMissoes::NOMES) as $tipo) {
+            $rateio = RateioMissoes::carregar($tipo);
+            $arquivos = [self::arquivoMissoes($tipo, (string) $rateio->ano), ...(glob(self::arquivoMissoes($tipo, '*')) ?: [])];
+            foreach (array_unique($arquivos) as $arquivo) {
+                $campanhas[] = new self($arquivo, $rateio);
+            }
+        }
 
-        return array_map(static fn (string $arquivo): self => new self($arquivo, $rateio), array_values($arquivos));
+        return $campanhas;
     }
 
-    private static function arquivoMissoes(string $ano): string
+    private static function arquivoMissoes(string $tipo, string $ano): string
     {
-        return dirname(__DIR__, 2) . "/storage/data/doacoes_missoes_estaduais_{$ano}.json";
+        return dirname(__DIR__, 2) . "/storage/data/doacoes_missoes_{$tipo}_{$ano}.json";
     }
 
     /**

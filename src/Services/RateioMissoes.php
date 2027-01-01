@@ -9,13 +9,18 @@ use DateTimeZone;
 use InvalidArgumentException;
 
 /**
- * Contas da campanha anual de Missões Estaduais (Spec 30, seção 3).
+ * Contas das campanhas anuais de Missões Estaduais e Mundiais (Spec 30, seção 3).
  *
  * Soma as doações do site e as ofertas recebidas fora dele. Passar da meta não fecha a campanha: só o prazo fecha.
  */
 final class RateioMissoes implements Rateio
 {
     public const DESTINO = 'missoes';
+    public const ESTADUAIS = 'estaduais';
+    public const MUNDIAIS = 'mundiais';
+    public const NOMES = [self::ESTADUAIS => 'Missões Estaduais', self::MUNDIAIS => 'Missões Mundiais'];
+    /** Começo do externalReference no Asaas */
+    public const PREFIXOS = [self::ESTADUAIS => 'missoes', self::MUNDIAIS => 'mundiais'];
 
     public readonly int $ano;
 
@@ -26,21 +31,21 @@ final class RateioMissoes implements Rateio
     private $relogio;
 
     /**
-     * @param array<string, mixed> $campanha conteúdo de data/missoes-estaduais/campanha.json
+     * @param array<string, mixed> $campanha conteúdo de data/missoes-<tipo>/campanha.json
      * @param (callable(): DateTimeImmutable)|null $relogio
      */
-    public function __construct(array $campanha, ?callable $relogio = null)
+    public function __construct(array $campanha, ?callable $relogio = null, private readonly string $tipo = self::ESTADUAIS)
     {
         $this->campanha = $campanha;
         $this->ano = $campanha['ano'];
         $this->relogio = $relogio ?? static fn (): DateTimeImmutable => new DateTimeImmutable('now');
     }
 
-    public static function carregar(?string $arquivo = null): self
+    public static function carregar(string $tipo): self
     {
-        $arquivo ??= dirname(__DIR__, 2) . '/data/missoes-estaduais/campanha.json';
+        $arquivo = dirname(__DIR__, 2) . "/data/missoes-{$tipo}/campanha.json";
 
-        return new self(json_decode((string) file_get_contents($arquivo), true, 512, JSON_THROW_ON_ERROR));
+        return new self(json_decode((string) file_get_contents($arquivo), true, 512, JSON_THROW_ON_ERROR), null, $tipo);
     }
 
     public function destinoExiste(string $tipo, string $id): bool
@@ -52,7 +57,7 @@ final class RateioMissoes implements Rateio
     {
         $this->exigirDestino($tipo, $id);
 
-        return "Missões Estaduais {$this->ano}";
+        return self::NOMES[$this->tipo] . " {$this->ano}";
     }
 
     public function alocar(array $creditos, string $tipo, string $id, int $centavos): array
@@ -63,7 +68,7 @@ final class RateioMissoes implements Rateio
             'alocacao' => $centavos > 0
                 ? [['ambiente' => self::DESTINO, 'material' => self::DESTINO, 'centavos' => $centavos]]
                 : [],
-            // O que passa da meta também vai para Missões Estaduais
+            // O que passa da meta também vai para missões
             'sobra' => 0,
         ];
     }
@@ -74,12 +79,14 @@ final class RateioMissoes implements Rateio
      *     falta: int,
      *     fora_do_site: int,
      *     fora_do_site_ate: string|null,
+     *     nome: string,
      *     ano: int,
      *     prazo: string,
      *     dias: int,
      *     encerrada: bool,
      *     meta_atingida: false,
-     *     cidades: list<string>
+     *     em_destaque: bool,
+     *     lugares: array<int|string, mixed>
      * }
      */
     public function progresso(array $creditos): array
@@ -103,13 +110,16 @@ final class RateioMissoes implements Rateio
             'falta' => max(0, $meta - $creditado),
             'fora_do_site' => $foraDoSite,
             'fora_do_site_ate' => $ofertas === [] ? null : $ofertas[array_key_last($ofertas)]['data'],
+            'nome' => self::NOMES[$this->tipo],
             'ano' => $this->ano,
             'prazo' => $this->campanha['prazo'],
             'dias' => max(0, $dias),
             'encerrada' => $dias < 0,
             // Nas outras campanhas, este campo fecha o formulário. Aqui, quem fecha é o prazo
             'meta_atingida' => false,
-            'cidades' => $this->campanha['cidades'],
+            'em_destaque' => $dias >= 0 && $hoje->format('Y-m-d') >= ($this->campanha['destaqueDesde'] ?? ''),
+            // Cidades nas estaduais, e países por continente nas mundiais
+            'lugares' => $this->campanha['cidades'] ?? $this->campanha['continentes'],
         ];
     }
 

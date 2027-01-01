@@ -8,6 +8,7 @@ use App\Services\AdocaoService;
 use App\Services\AsaasClient;
 use App\Services\BladeViewRenderer;
 use App\Services\DoacaoCampanhaService;
+use App\Services\RateioMissoes;
 use RuntimeException;
 
 final class PageController
@@ -31,7 +32,8 @@ final class PageController
         ?AsaasClient $asaas = null,
         private readonly ?DoacaoCampanhaService $cestas = null,
         private readonly ?AdocaoService $adocoes = null,
-        private readonly ?DoacaoCampanhaService $missoes = null
+        private readonly ?DoacaoCampanhaService $missoes = null,
+        private readonly ?DoacaoCampanhaService $mundiais = null
     ) {
         $this->doacoes = $doacoes;
         $this->asaas = $asaas;
@@ -103,7 +105,8 @@ final class PageController
             'campanha' => $this->campanhaCentro(),
             'cestas' => $this->resumo(fn (): DoacaoCampanhaService => $this->cestas ?? DoacaoCampanhaService::cestasBasicas()),
             'adocao' => $this->adocao(),
-            'missoes' => $this->resumo(fn (): DoacaoCampanhaService => $this->missoes ?? DoacaoCampanhaService::missoesEstaduais()),
+            'missoes' => $this->resumo(fn (): DoacaoCampanhaService => $this->missoes ?? DoacaoCampanhaService::missoes(RateioMissoes::ESTADUAIS)),
+            'mundiais' => $this->resumo(fn (): DoacaoCampanhaService => $this->mundiais ?? DoacaoCampanhaService::missoes(RateioMissoes::MUNDIAIS)),
         ]);
     }
 

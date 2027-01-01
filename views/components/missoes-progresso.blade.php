@@ -8,7 +8,7 @@
         <span><strong class="text-3xl sm:text-4xl font-extrabold">{{ $emReais($p['total']['creditado']) }}</strong></span>
         <span>Meta: <strong class="font-extrabold">{{ $emReais($p['total']['meta']) }}</strong></span>
     </p>
-    <div role="progressbar" aria-label="Arrecadação para Missões Estaduais" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $p['total']['percentual'] }}" class="h-4 rounded-full bg-surface-cream-warm overflow-hidden">
+    <div role="progressbar" aria-label="Arrecadação para {{ $p['nome'] }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $p['total']['percentual'] }}" class="h-4 rounded-full bg-surface-cream-warm overflow-hidden">
         <div class="h-full rounded-full bg-primary" style="width: {{ $p['total']['creditado'] > 0 ? max(2, $p['total']['percentual']) : 0 }}%"></div>
     </div>
     <p class="text-lg">
@@ -18,7 +18,7 @@
             @if ($p['falta'] > 0)
                 Faltam <strong class="font-extrabold">{{ $emReais($p['falta']) }}</strong>.
             @else
-                <strong class="font-extrabold">Meta alcançada!</strong> Seguimos recebendo, e tudo vai para Missões Estaduais.
+                <strong class="font-extrabold">Meta alcançada!</strong> Seguimos recebendo, e tudo vai para {{ $p['nome'] }}.
             @endif
             @if ($p['dias'] === 0)
                 Hoje é o último dia.

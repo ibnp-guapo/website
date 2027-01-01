@@ -43,9 +43,9 @@ jobs:
         run: |
           python scripts/validate_adocao_missionaria.py
 
-      - name: Validar Campanha de Missões Estaduais (JSON Schema)
+      - name: Validar Campanhas de Missões (JSON Schema)
         run: |
-          python scripts/validate_missoes_estaduais.py
+          python scripts/validate_missoes.py
 
   validate-php:
     name: Validar PHP & Composer

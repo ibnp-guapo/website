@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 /**
  * Registro das doações de uma campanha (Spec 27, seções 4 e 6, e Spec 28).
- * Sem parâmetros, é a do Centro Educacional; cestasBasicas() dá a das cestas.
+ * Sem parâmetros, é a do Centro Educacional; cestasBasicas() dá a das cestas, e missoesEstaduais(), a de missões.
  *
  * As barras são sempre calculadas a partir das alocações gravadas nas doações, sem contador
  * separado. O arquivo não guarda nome, e-mail nem CPF/CNPJ do doador.
@@ -39,6 +39,34 @@ final class DoacaoCampanhaService
     public static function cestasBasicas(): self
     {
         return new self(dirname(__DIR__, 2) . '/storage/data/doacoes_cestas_basicas.json', RateioCestas::carregar());
+    }
+
+    /**
+     * Cada ano tem o seu arquivo, para a campanha seguinte começar do zero sem perder a anterior (Spec 30).
+     */
+    public static function missoesEstaduais(): self
+    {
+        $rateio = RateioMissoes::carregar();
+
+        return new self(self::arquivoMissoes((string) $rateio->ano), $rateio);
+    }
+
+    /**
+     * Campanhas de Missões Estaduais de outros anos que já receberam doações, para estornos e pagamentos atrasados.
+     *
+     * @return list<self>
+     */
+    public static function missoesDeOutrosAnos(): array
+    {
+        $rateio = RateioMissoes::carregar();
+        $arquivos = array_diff(glob(self::arquivoMissoes('*')) ?: [], [self::arquivoMissoes((string) $rateio->ano)]);
+
+        return array_map(static fn (string $arquivo): self => new self($arquivo, $rateio), array_values($arquivos));
+    }
+
+    private static function arquivoMissoes(string $ano): string
+    {
+        return dirname(__DIR__, 2) . "/storage/data/doacoes_missoes_estaduais_{$ano}.json";
     }
 
     /**

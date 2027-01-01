@@ -38,6 +38,11 @@
 
     @include('components.campanha-cestas')
 
+    {{-- Sai sozinha depois do prazo --}}
+    @if (in_array($missoes['situacao'], ['aberta', 'em_breve'], true))
+        @include('components.campanha-missoes')
+    @endif
+
     <!-- Resumo de Pilares Estruturantes -->
     <section class="py-10 bg-surface-pure border-b border-outline-variant/30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

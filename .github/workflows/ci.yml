@@ -43,6 +43,10 @@ jobs:
         run: |
           python scripts/validate_adocao_missionaria.py
 
+      - name: Validar Campanha de Missões Estaduais (JSON Schema)
+        run: |
+          python scripts/validate_missoes_estaduais.py
+
   validate-php:
     name: Validar PHP & Composer
     runs-on: ubuntu-latest

@@ -215,12 +215,13 @@ abstract class CampanhaController
 
         $situacao = match (true) {
             $progresso === null => 'indisponivel',
+            $progresso['encerrada'] ?? false => 'encerrada',
             $progresso['meta_atingida'] => 'meta_atingida',
             !$configurado => 'em_breve',
             default => 'aberta',
         };
 
-        if ($situacao === 'meta_atingida') {
+        if (in_array($situacao, ['meta_atingida', 'encerrada'], true)) {
             $status = 200;
         }
 

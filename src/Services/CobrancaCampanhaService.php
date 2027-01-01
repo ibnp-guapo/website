@@ -74,10 +74,13 @@ final class CobrancaCampanhaService
         ?string $nome = null,
         string $visitante = ''
     ): array {
-        if ($this->doacoes->progresso()['meta_atingida']) {
+        $progresso = $this->doacoes->progresso();
+        if ($progresso['meta_atingida'] || ($progresso['encerrada'] ?? false)) {
             return [
                 'sucesso' => false,
-                'erros' => ['geral' => 'A meta da campanha do Centro Educacional já foi atingida. Não estamos gerando novos PIX.'],
+                'erros' => ['geral' => $progresso['meta_atingida']
+                    ? 'A meta desta campanha já foi atingida. Não estamos gerando novos PIX.'
+                    : 'O prazo desta campanha terminou. Não estamos gerando novos PIX.'],
             ];
         }
 

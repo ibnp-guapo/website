@@ -181,6 +181,23 @@ $router->get('/adocao-missionaria/([a-f0-9]{16})/situacao', function (string $id
     (new \App\Controllers\AdocaoMissionariaController())->consulta($id);
 });
 
+// Rota 16: Campanha anual de Missões Estaduais (Spec 30), no mesmo padrão da rota 13
+$router->get('/missoes-estaduais', function (): void {
+    (new \App\Controllers\MissoesEstaduaisController())->index();
+});
+$router->post('/missoes-estaduais/doar', function (): void {
+    (new \App\Controllers\MissoesEstaduaisController())->doar($_POST);
+});
+$router->get('/missoes-estaduais/doar', function (): void {
+    header('Location: /missoes-estaduais', true, 302);
+});
+$router->get('/missoes-estaduais/pix/([a-f0-9]+)', function (string $id): void {
+    (new \App\Controllers\MissoesEstaduaisController())->pix($id);
+});
+$router->get('/missoes-estaduais/pix/([a-f0-9]+)/situacao', function (string $id): void {
+    (new \App\Controllers\MissoesEstaduaisController())->situacao($id);
+});
+
 // Tratamento 404 (Not Found)
 $router->set404(function () use ($pageController): void {
     $pageController->notFound();

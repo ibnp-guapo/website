@@ -30,7 +30,8 @@ final class PageController
         ?DoacaoCampanhaService $doacoes = null,
         ?AsaasClient $asaas = null,
         private readonly ?DoacaoCampanhaService $cestas = null,
-        private readonly ?AdocaoService $adocoes = null
+        private readonly ?AdocaoService $adocoes = null,
+        private readonly ?DoacaoCampanhaService $missoes = null
     ) {
         $this->doacoes = $doacoes;
         $this->asaas = $asaas;
@@ -102,6 +103,7 @@ final class PageController
             'campanha' => $this->campanhaCentro(),
             'cestas' => $this->resumo(fn (): DoacaoCampanhaService => $this->cestas ?? DoacaoCampanhaService::cestasBasicas()),
             'adocao' => $this->adocao(),
+            'missoes' => $this->resumo(fn (): DoacaoCampanhaService => $this->missoes ?? DoacaoCampanhaService::missoesEstaduais()),
         ]);
     }
 
@@ -147,6 +149,7 @@ final class PageController
 
         return [
             'situacao' => match (true) {
+                $progresso['encerrada'] ?? false => 'encerrada',
                 $progresso['meta_atingida'] => 'meta_atingida',
                 $asaas->configurado() && !$asaas->ambienteDeTeste() => 'aberta',
                 default => 'em_breve',

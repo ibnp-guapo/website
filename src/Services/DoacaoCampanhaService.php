@@ -20,8 +20,8 @@ final class DoacaoCampanhaService
     public const ESTORNADA_PARCIAL = 'estornada_parcial';
     public const ESTORNADA = 'estornada';
 
-    /** Muda quando a ordem do rateio muda: 2 = do material mais barato para o mais caro */
-    private const VERSAO_RATEIO = 2;
+    /** Muda quando a ordem ou os materiais mudam: 2 = do mais barato para o mais caro; 3 = porta de alumínio, sem esmalte */
+    private const VERSAO_RATEIO = 3;
 
     private ArquivoTravado $arquivo;
     private Rateio $rateio;

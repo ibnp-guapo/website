@@ -70,9 +70,9 @@ final class CentroEducacionalTest extends TestCase
         $this->assertSame(200, $status);
         $this->assertCount(2, $xpath->query('//*[@role="tab"]'));
         $this->assertCount(9, $xpath->query('//*[@data-barra="sala"]'));
-        $this->assertCount(7, $xpath->query('//*[@data-barra="material"]'));
-        $this->assertCount(16, $xpath->query('//input[@name="destino"]'));
-        $this->assertStringContainsString('R$ 35.831<', $html);
+        $this->assertCount(6, $xpath->query('//*[@data-barra="material"]'));
+        $this->assertCount(15, $xpath->query('//input[@name="destino"]'));
+        $this->assertStringContainsString('R$ 39.596<', $html);
         $this->assertStringContainsString('A barra sobe quando o PIX entra na conta da igreja', $html);
         $this->assertStringContainsString('será usado na mesma obra', $html);
         foreach (['10', '20', '50', '100'] as $valor) {
@@ -108,7 +108,7 @@ final class CentroEducacionalTest extends TestCase
         $this->assertStringContainsString('As doações abrem em breve', $html);
         $this->assertStringNotContainsString('<form', $html);
         $this->assertStringContainsString('content="noindex, follow"', $html);
-        $this->assertCount(16, $this->xpath($html)->query('//*[@data-barra]'));
+        $this->assertCount(15, $this->xpath($html)->query('//*[@data-barra]'));
 
         [$status] = $this->doar([], '', '');
         $this->assertSame(503, $status);
@@ -126,8 +126,8 @@ final class CentroEducacionalTest extends TestCase
 
     public function testMetaAtingidaTrocaOFormularioPorAgradecimento(): void
     {
-        $this->doacoes->registrarPendente('abc', 'sala', 'hall', 3583121, 'cus_1', 'pay_total');
-        $this->doacoes->creditar('evt_1', 'pay_total', 3583121);
+        $this->doacoes->registrarPendente('abc', 'sala', 'hall', 3959617, 'cus_1', 'pay_total');
+        $this->doacoes->creditar('evt_1', 'pay_total', 3959617);
 
         $html = $this->abrir()[1];
         $this->assertStringContainsString('Meta alcançada', $html);
@@ -284,7 +284,7 @@ final class CentroEducacionalTest extends TestCase
     public function testCadaValorSugeridoCompraOQueAPaginaDiz(): void
     {
         // quantidade anunciada => preço unitário da matriz, em centavos
-        $compras = [10 => [1.5, 411], 20 => [1.5, 1128], 50 => [1, 4300], 100 => [3, 3196], 680 => [1, 67574]];
+        $compras = [10 => [1.5, 411], 20 => [1.5, 1128], 50 => [1, 4300], 100 => [3, 3196], 1180 => [1, 117281]];
         $this->assertSame(array_keys($compras), array_keys(CentroEducacionalController::VALORES_SUGERIDOS));
 
         foreach ($compras as $reais => [$quantidade, $preco]) {

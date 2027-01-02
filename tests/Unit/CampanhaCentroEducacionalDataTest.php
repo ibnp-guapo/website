@@ -14,14 +14,14 @@ final class CampanhaCentroEducacionalDataTest extends TestCase
 {
     private const AMBIENTES = [
         'hall' => 242282,
-        'recepcao' => 439254,
-        'sala-maior-1' => 439254,
-        'sala-maior-2' => 439254,
-        'sala-maior-3' => 439254,
-        'sala-maior-4' => 439254,
-        'sala-menor-1' => 381523,
-        'sala-menor-2' => 381523,
-        'sala-menor-3' => 381523,
+        'recepcao' => 486316,
+        'sala-maior-1' => 486316,
+        'sala-maior-2' => 486316,
+        'sala-maior-3' => 486316,
+        'sala-maior-4' => 486316,
+        'sala-menor-1' => 428585,
+        'sala-menor-2' => 428585,
+        'sala-menor-3' => 428585,
     ];
 
     private const METAS_POR_MATERIAL = [
@@ -30,8 +30,7 @@ final class CampanhaCentroEducacionalDataTest extends TestCase
         'rejunte' => 23633,
         'selador' => 110544,
         'tinta' => 425068,
-        'kit-porta' => 540592,
-        'esmalte' => 21160,
+        'kit-porta' => 938248,
     ];
 
     /** @var array<string, mixed> */
@@ -67,11 +66,11 @@ final class CampanhaCentroEducacionalDataTest extends TestCase
         }
 
         $this->assertSame(self::METAS_POR_MATERIAL, $porMaterial);
-        $this->assertSame(3583121, $this->campanha['metaCentavos']);
-        $this->assertSame(3583121, array_sum($porMaterial));
+        $this->assertSame(3959617, $this->campanha['metaCentavos']);
+        $this->assertSame(3959617, array_sum($porMaterial));
     }
 
-    public function testApenasOHallNaoLevaPortaNemEsmalte(): void
+    public function testApenasOHallNaoLevaPorta(): void
     {
         foreach ($this->campanha['ambientes'] as $ambiente) {
             $materiais = array_column($ambiente['itens'], 'material');

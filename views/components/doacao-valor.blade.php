@@ -14,7 +14,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             @foreach ($valoresSugeridos as $sugestao => $compra)
                 <button type="button" data-valor="{{ $sugestao }}" @if (isset($destinosDosValores[$sugestao])) data-destino="{{ $destinosDosValores[$sugestao] }}" @endif aria-pressed="false" class="group p-4 rounded-2xl border-2 border-outline-variant bg-surface-pure text-left text-on-surface hover:border-primary aria-pressed:bg-primary aria-pressed:border-primary aria-pressed:text-on-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                    <span class="block text-2xl font-extrabold">R$ {{ $sugestao }}</span>
+                    <span class="block text-2xl font-extrabold">R$ {{ number_format($sugestao, 0, ',', '.') }}</span>
                     <span class="block mt-1 text-sm text-on-surface-variant group-aria-pressed:text-on-primary">{{ $compra }}</span>
                 </button>
             @endforeach

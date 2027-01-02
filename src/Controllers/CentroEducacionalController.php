@@ -21,7 +21,7 @@ final class CentroEducacionalController extends CampanhaController
         20 => '1,5 litro de selador',
         50 => '1 saco de argamassa',
         100 => '3 litros de tinta',
-        680 => '1 porta completa',
+        1180 => '1 porta de alumínio',
     ];
     public const VALOR_INICIAL = '50';
 

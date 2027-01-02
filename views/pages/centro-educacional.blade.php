@@ -94,7 +94,7 @@
             <form id="form-doacao" action="/centro-educacional/doar" method="POST" class="lg:col-span-7 space-y-7">
                 <h2 id="titulo-doar" class="text-3xl sm:text-4xl font-extrabold text-on-surface tracking-tight">Quanto você quer doar?</h2>
 
-                @include('components.doacao-valor', ['ajudaValor' => 'O que cada valor compra é uma estimativa pelos preços do orçamento.', 'destinosDosValores' => [680 => 'material:kit-porta']])
+                @include('components.doacao-valor', ['ajudaValor' => 'O que cada valor compra é uma estimativa pelos preços do orçamento.', 'destinosDosValores' => [1180 => 'material:kit-porta']])
 
                 <div class="p-4 rounded-2xl bg-surface-cream-warm/60 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <p id="destino-escolhido" aria-live="polite" class="font-bold text-on-surface">Marque o destino na lista de salas e materiais.</p>

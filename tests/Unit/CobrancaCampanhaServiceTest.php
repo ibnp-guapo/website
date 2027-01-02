@@ -312,8 +312,8 @@ final class CobrancaCampanhaServiceTest extends TestCase
 
     public function testMetaAtingidaRecusaNovaCobrancaSemChamarApi(): void
     {
-        $this->doacoes->registrarPendente('cheia', 'material', 'porcelanato', 3583121, 'cus_1', 'pay_cheia');
-        $this->doacoes->creditar('evt_cheia', 'pay_cheia', 3583121);
+        $this->doacoes->registrarPendente('cheia', 'material', 'porcelanato', 3959617, 'cus_1', 'pay_cheia');
+        $this->doacoes->creditar('evt_cheia', 'pay_cheia', 3959617);
 
         $chamado = false;
         $asaas = new AsaasClient(

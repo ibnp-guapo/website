@@ -46,7 +46,7 @@ final class CampanhaDivulgacaoTest extends TestCase
         $aberta = $this->chamada($pagina);
         $this->assertStringContainsString('>Quero ajudar</a>', $aberta);
         $this->assertStringContainsString('R$ 8,01', $aberta);
-        $this->assertStringContainsString('R$ 35.831', $aberta);
+        $this->assertStringContainsString('R$ 39.596', $aberta);
         $this->assertStringContainsString('A imagem do projeto é ilustrativa', $aberta);
 
         $this->assertStringContainsString('>Conhecer a campanha</a>', $this->chamada($pagina, '', ''));

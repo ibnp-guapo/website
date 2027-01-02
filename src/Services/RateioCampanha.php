@@ -17,6 +17,9 @@ final class RateioCampanha implements Rateio
     public const DESTINO_MATERIAL = 'material';
     public const DESTINO_SALA = 'sala';
 
+    /** Material que saiu do orçamento => o que o substitui, para as doações já registradas */
+    private const SUBSTITUIDOS = ['esmalte' => 'kit-porta'];
+
     /** @var array<string, string> id => nome, na ordem canônica */
     private array $ambientes = [];
 
@@ -61,6 +64,8 @@ final class RateioCampanha implements Rateio
 
     public function nomeDestino(string $tipo, string $id): string
     {
+        $id = self::SUBSTITUIDOS[$id] ?? $id;
+
         return match ($tipo) {
             self::DESTINO_MATERIAL => $this->materiais[$id]
                 ?? throw new InvalidArgumentException("Destino de doação inexistente: {$tipo}/{$id}."),
@@ -147,6 +152,8 @@ final class RateioCampanha implements Rateio
      */
     private function filaDeCelulas(string $tipo, string $id): array
     {
+        $id = self::SUBSTITUIDOS[$id] ?? $id;
+
         if (!$this->destinoExiste($tipo, $id)) {
             throw new InvalidArgumentException("Destino de doação inexistente: {$tipo}/{$id}.");
         }

@@ -108,8 +108,8 @@ final class DoacaoCampanhaServiceTest extends TestCase
 
     public function testEstornoParcialRetiraASobraPrimeiro(): void
     {
-        $this->pendente('a', valor: 3584121);
-        $this->service->creditar('evt_1', 'pay_a', 3584121);
+        $this->pendente('a', valor: 3960617);
+        $this->service->creditar('evt_1', 'pay_a', 3960617);
         $this->assertSame(1000, $this->service->progresso()['sobra']);
         $this->assertTrue($this->service->progresso()['meta_atingida']);
 
@@ -117,7 +117,7 @@ final class DoacaoCampanhaServiceTest extends TestCase
 
         $progresso = $this->service->progresso();
         $this->assertSame(0, $progresso['sobra']);
-        $this->assertSame(3583121 - 500, $progresso['total']['creditado']);
+        $this->assertSame(3959617 - 500, $progresso['total']['creditado']);
         $this->assertFalse($progresso['meta_atingida']);
     }
 
@@ -208,11 +208,35 @@ final class DoacaoCampanhaServiceTest extends TestCase
             ['ambiente' => 'hall', 'material' => 'selador', 'centavos' => 752],
         ], $this->doacao('nova')['alocacao']);
         $gravado = json_decode((string) file_get_contents($this->arquivo), true);
-        $this->assertSame(2, $gravado['rateio']);
+        $this->assertSame(3, $gravado['rateio']);
         $this->assertSame('rejunte', $gravado['doacoes'][0]['alocacao'][0]['material']);
 
         $this->service->estornar('evt_estorno', 'pay_antiga');
         $this->assertSame(1801, $this->creditado());
+    }
+
+    public function testDoacaoParaOEsmalteQueSaiuDoOrcamentoVaiParaAPorta(): void
+    {
+        // Como ficou gravado antes da troca das portas: uma doação paga e outra ainda pendente
+        foreach (['paga', 'atrasada'] as $id) {
+            $this->service->registrarPendente($id, 'material', 'kit-porta', 5000, 'cus_1', "pay_{$id}");
+        }
+        $this->service->creditar('evt_paga', 'pay_paga', 4801);
+        $dados = json_decode((string) file_get_contents($this->arquivo), true);
+        $dados['rateio'] = 2;
+        $dados['doacoes'][0]['destino']['id'] = $dados['doacoes'][1]['destino']['id'] = 'esmalte';
+        $dados['doacoes'][0]['alocacao'] = [
+            ['ambiente' => 'recepcao', 'material' => 'esmalte', 'centavos' => 2645],
+            ['ambiente' => 'sala-maior-1', 'material' => 'esmalte', 'centavos' => 2156],
+        ];
+        file_put_contents($this->arquivo, json_encode($dados));
+
+        $progresso = $this->service->progresso();
+        $this->assertSame([4801, 4801], [$progresso['total']['creditado'], $progresso['materiais']['kit-porta']['creditado']]);
+
+        $this->assertTrue($this->service->creditar('evt_atrasada', 'pay_atrasada', 4801));
+        $this->assertSame(9602, $this->service->progresso()['salas']['recepcao']['creditado']);
+        $this->assertSame(9602, $this->service->progresso()['materiais']['kit-porta']['creditado']);
     }
 
     private function pendente(string $id, int $valor = 5000): void

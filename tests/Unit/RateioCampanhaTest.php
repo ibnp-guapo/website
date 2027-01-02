@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 /** Spec 27, seção 3. */
 final class RateioCampanhaTest extends TestCase
 {
-    private const META = 3583121;
+    private const META = 3959617;
 
     private RateioCampanha $rateio;
 
@@ -28,11 +28,10 @@ final class RateioCampanhaTest extends TestCase
             'R$ 98,01 para tinta' => ['material', 'tinta', 9801, ['hall/tinta' => 9801]],
             'R$ 500 para tinta' => ['material', 'tinta', 50000, ['hall/tinta' => 38352, 'recepcao/tinta' => 11648]],
             'R$ 1.000 para a Sala maior 1' => ['sala', 'sala-maior-1', 100000, [
-                'sala-maior-1/esmalte' => 2645,
                 'sala-maior-1/rejunte' => 2877,
                 'sala-maior-1/selador' => 12972,
                 'sala-maior-1/tinta' => 49538,
-                'sala-maior-1/kit-porta' => 31968,
+                'sala-maior-1/argamassa' => 34613,
             ]],
             'R$ 5.000 para o Hall' => ['sala', 'hall', 500000, [
                 'hall/rejunte' => 1850,
@@ -40,13 +39,12 @@ final class RateioCampanhaTest extends TestCase
                 'hall/tinta' => 38352,
                 'hall/argamassa' => 43000,
                 'hall/porcelanato' => 148928,
-                'recepcao/esmalte' => 2645,
                 'recepcao/rejunte' => 2877,
                 'recepcao/selador' => 12972,
                 'recepcao/tinta' => 49538,
-                'recepcao/kit-porta' => 67574,
                 'recepcao/argamassa' => 68800,
-                'recepcao/porcelanato' => 53312,
+                'recepcao/kit-porta' => 117281,
+                'recepcao/porcelanato' => 6250,
             ]],
         ];
     }
@@ -84,14 +82,14 @@ final class RateioCampanhaTest extends TestCase
 
     public function testUltimaSalaCompletaVoltaAoComecoDaLista(): void
     {
-        $resultado = $this->rateio->alocar([], 'sala', 'sala-menor-3', 381523 + 500);
+        $resultado = $this->rateio->alocar([], 'sala', 'sala-menor-3', 428585 + 500);
 
         $this->assertSame(['ambiente' => 'hall', 'material' => 'rejunte', 'centavos' => 500], end($resultado['alocacao']));
     }
 
     public function testValorAlemDaMetaViraSobra(): void
     {
-        $resultado = $this->rateio->alocar([], 'material', 'esmalte', self::META + 777);
+        $resultado = $this->rateio->alocar([], 'material', 'rejunte', self::META + 777);
 
         $this->assertSame(777, $resultado['sobra']);
         $this->assertSame(100, $this->rateio->progresso($resultado['alocacao'])['total']['percentual']);

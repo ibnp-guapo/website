@@ -10,11 +10,11 @@
     "id": { "const": "centro-educacional" },
     "nome": { "type": "string", "minLength": 1 },
     "fonte": { "type": "string", "minLength": 1 },
-    "metaCentavos": { "const": 3583121 },
+    "metaCentavos": { "const": 3959617 },
     "materiais": {
       "type": "array",
-      "minItems": 7,
-      "maxItems": 7,
+      "minItems": 6,
+      "maxItems": 6,
       "prefixItems": [
         {
           "allOf": [
@@ -63,14 +63,6 @@
           "properties": {
             "id": { "const": "kit-porta" }
           }
-        },
-        {
-          "allOf": [
-            { "$ref": "#/$defs/material" }
-          ],
-          "properties": {
-            "id": { "const": "esmalte" }
-          }
         }
       ],
       "items": false
@@ -96,7 +88,7 @@
           ],
           "properties": {
             "id": { "const": "recepcao" },
-            "metaCentavos": { "const": 439254 },
+            "metaCentavos": { "const": 486316 },
             "itens": { "$ref": "#/$defs/itensSala" }
           }
         },
@@ -106,7 +98,7 @@
           ],
           "properties": {
             "id": { "const": "sala-maior-1" },
-            "metaCentavos": { "const": 439254 },
+            "metaCentavos": { "const": 486316 },
             "itens": { "$ref": "#/$defs/itensSala" }
           }
         },
@@ -116,7 +108,7 @@
           ],
           "properties": {
             "id": { "const": "sala-maior-2" },
-            "metaCentavos": { "const": 439254 },
+            "metaCentavos": { "const": 486316 },
             "itens": { "$ref": "#/$defs/itensSala" }
           }
         },
@@ -126,7 +118,7 @@
           ],
           "properties": {
             "id": { "const": "sala-maior-3" },
-            "metaCentavos": { "const": 439254 },
+            "metaCentavos": { "const": 486316 },
             "itens": { "$ref": "#/$defs/itensSala" }
           }
         },
@@ -136,7 +128,7 @@
           ],
           "properties": {
             "id": { "const": "sala-maior-4" },
-            "metaCentavos": { "const": 439254 },
+            "metaCentavos": { "const": 486316 },
             "itens": { "$ref": "#/$defs/itensSala" }
           }
         },
@@ -146,7 +138,7 @@
           ],
           "properties": {
             "id": { "const": "sala-menor-1" },
-            "metaCentavos": { "const": 381523 },
+            "metaCentavos": { "const": 428585 },
             "itens": { "$ref": "#/$defs/itensSala" }
           }
         },
@@ -156,7 +148,7 @@
           ],
           "properties": {
             "id": { "const": "sala-menor-2" },
-            "metaCentavos": { "const": 381523 },
+            "metaCentavos": { "const": 428585 },
             "itens": { "$ref": "#/$defs/itensSala" }
           }
         },
@@ -166,7 +158,7 @@
           ],
           "properties": {
             "id": { "const": "sala-menor-3" },
-            "metaCentavos": { "const": 381523 },
+            "metaCentavos": { "const": 428585 },
             "itens": { "$ref": "#/$defs/itensSala" }
           }
         }
@@ -181,7 +173,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "enum": [ "porcelanato", "argamassa", "rejunte", "selador", "tinta", "kit-porta", "esmalte" ]
+          "enum": [ "porcelanato", "argamassa", "rejunte", "selador", "tinta", "kit-porta" ]
         },
         "nome": { "type": "string", "minLength": 1 },
         "unidade": { "type": "string", "minLength": 1 },
@@ -205,14 +197,14 @@
       "additionalProperties": false,
       "properties": {
         "material": {
-          "enum": [ "porcelanato", "argamassa", "rejunte", "selador", "tinta", "kit-porta", "esmalte" ]
+          "enum": [ "porcelanato", "argamassa", "rejunte", "selador", "tinta", "kit-porta" ]
         },
         "quantidade": { "type": "number", "exclusiveMinimum": 0 },
         "metaCentavos": { "type": "integer", "minimum": 1 }
       }
     },
     "itensHall": {
-      "description": "O Hall não leva porta nem esmalte.",
+      "description": "O Hall não leva porta.",
       "type": "array",
       "minItems": 5,
       "maxItems": 5,
@@ -262,8 +254,8 @@
     },
     "itensSala": {
       "type": "array",
-      "minItems": 7,
-      "maxItems": 7,
+      "minItems": 6,
+      "maxItems": 6,
       "prefixItems": [
         {
           "allOf": [
@@ -311,14 +303,6 @@
           ],
           "properties": {
             "material": { "const": "kit-porta" }
-          }
-        },
-        {
-          "allOf": [
-            { "$ref": "#/$defs/item" }
-          ],
-          "properties": {
-            "material": { "const": "esmalte" }
           }
         }
       ],

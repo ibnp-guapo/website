@@ -9,7 +9,7 @@
 ## 1. Objetivo & Escopo
 
 ### Contexto
-A IBNP quer arrecadar, pelo site, o material para terminar as salas do Centro Educacional. A meta é de **R$ 35.831**, só material, **sem** a reserva de 10%.
+A IBNP quer arrecadar, pelo site, o material para terminar as salas do Centro Educacional. A meta é de **R$ 39.596**, só material, **sem** a reserva de 10%.
 
 O doador escolhe doar para um **material** ou para uma **sala**. As duas visões leem a mesma matriz (ambiente × material): doar em uma atualiza a outra. O pagamento é por **PIX, via API do Asaas**, e as barras só sobem quando o dinheiro entra na conta.
 
@@ -37,18 +37,18 @@ O centro **não está em funcionamento**. O site o apresenta apenas como campanh
 | Doação mínima | R$ 10,00 |
 | Meta atingida | A página para de gerar novos PIX |
 | Sobra | Usada na mesma obra: diferença de preço, frete e outros materiais do Centro Educacional |
-| Centavos | O sistema guarda R$ 35.831,21; a página mostra R$ 35.831 |
+| Centavos | O sistema guarda R$ 39.596,17; a página mostra R$ 39.596 |
 
 ---
 
 ## 2. Matriz Ambiente × Material
 
-Fonte: orçamento de material do Centro Educacional, de 23/12/2026 (planilha e PDF, fora deste repositório). Os preços são referências da tabela SINAPI de outubro de 2026, média nacional. O preço nas lojas pode ser diferente.
+Fonte: orçamento de material do Centro Educacional, de 23/12/2026, com o preço das portas revisto em 02/01/2027 (planilha e PDF, fora deste repositório). A porta passou de kit de madeira com pintura para porta de alumínio completa, que não leva esmalte. Os preços são referências da tabela SINAPI de outubro de 2026, média nacional. O preço nas lojas pode ser diferente.
 
 ### 2.1 Ordem canônica dos ambientes
 1. Hall
 2. Recepção
-3. Sala maior 1 (fecha a Etapa 1: R$ 11.207,90)
+3. Sala maior 1 (fecha a Etapa 1: R$ 12.149,14)
 4. Sala maior 2
 5. Sala maior 3
 6. Sala maior 4
@@ -57,7 +57,7 @@ Fonte: orçamento de material do Centro Educacional, de 23/12/2026 (planilha e P
 9. Sala menor 3
 
 ### 2.2 Quantidade por ambiente
-A ordem das linhas é só a da planilha. A **ordem canônica dos materiais** vai da menor meta total para a maior (2.3): esmalte, rejunte, selador, tinta, kit de porta, argamassa e porcelanato. O sistema a calcula pelas metas. O Hall não leva porta nem esmalte.
+A ordem das linhas é só a da planilha. A **ordem canônica dos materiais** vai da menor meta total para a maior (2.3): rejunte, selador, tinta, argamassa, porta de alumínio e porcelanato. O sistema a calcula pelas metas. O Hall não leva porta.
 
 | Material | Unidade | Preço (R$) | Hall | Recepção e cada sala maior | Cada sala menor |
 | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -66,8 +66,7 @@ A ordem das linhas é só a da planilha. A **ordem canônica dos materiais** vai
 | Rejunte | kg | 4,11 | 4,5 | 7 | 6 |
 | Selador | L | 11,28 | 9 | 11,5 | 10,5 |
 | Tinta | L | 31,96 | 12 | 15,5 | 14,5 |
-| Kit de porta | kit | 675,74 | 0 | 1 | 1 |
-| Esmalte | L | 44,08 | 0 | 0,6 | 0,6 |
+| Porta de alumínio | porta | 1.172,81 | 0 | 1 | 1 |
 
 ### 2.3 Meta por célula (R$)
 Cada célula é quantidade × preço, arredondada para o centavo (meio centavo sobe).
@@ -79,15 +78,13 @@ Cada célula é quantidade × preço, arredondada para o centavo (meio centavo s
 | Rejunte | 18,50 | 28,77 | 24,66 | 236,33 |
 | Selador | 101,52 | 129,72 | 118,44 | 1.105,44 |
 | Tinta | 383,52 | 495,38 | 463,42 | 4.250,68 |
-| Kit de porta | 0,00 | 675,74 | 675,74 | 5.405,92 |
-| Esmalte | 0,00 | 26,45 | 26,45 | 211,60 |
-| **Total** | **2.422,82** | **4.392,54** | **3.815,23** | **35.831,21** |
+| Porta de alumínio | 0,00 | 1.172,81 | 1.172,81 | 9.382,48 |
+| **Total** | **2.422,82** | **4.863,16** | **4.285,85** | **39.596,17** |
 
-Conferência: 2.422,82 + 5 × 4.392,54 + 3 × 3.815,23 = **35.831,21**.
+Conferência: 2.422,82 + 5 × 4.863,16 + 3 × 4.285,85 = **39.596,17**.
 
-- Todo cálculo usa **centavos inteiros** (3.583.121), nunca números de ponto flutuante.
-- A página mostra a meta em reais inteiros: **R$ 35.831**.
-- Os valores arredondados citados na epic (R$ 2.423, R$ 4.393 e R$ 3.815) somam R$ 35.833. Eles servem só como referência e não entram em cálculo.
+- Todo cálculo usa **centavos inteiros** (3.959.617), nunca números de ponto flutuante.
+- A página mostra a meta em reais inteiros: **R$ 39.596**.
 
 ---
 
@@ -114,15 +111,15 @@ Valores já líquidos, com a matriz vazia no início de cada exemplo:
 | :--- | :--- |
 | R$ 98,01 para tinta | Hall/tinta recebe 98,01. Nenhuma outra célula muda |
 | R$ 500,00 para tinta | Hall/tinta completa com 383,52. Recepção/tinta recebe 116,48 |
-| R$ 1.000,00 para a Sala maior 1 | Esmalte 26,45, rejunte 28,77, selador 129,72 e tinta 495,38 completam. Kit de porta recebe 319,68 |
-| R$ 5.000,00 para o Hall | Hall completa com 2.422,82. Na Recepção, tudo completa menos o porcelanato, que recebe 533,12 |
+| R$ 1.000,00 para a Sala maior 1 | Rejunte 28,77, selador 129,72 e tinta 495,38 completam. Argamassa recebe 346,13 |
+| R$ 5.000,00 para o Hall | Hall completa com 2.422,82. Na Recepção, tudo completa menos o porcelanato, que recebe 62,50 |
 
-As doações creditadas antes da mudança de ordem (dezembro de 2026) têm o rateio refeito na ordem atual. O valor de cada doação não muda. O campo `rateio` do arquivo guarda a versão da regra.
+As doações creditadas antes da mudança de ordem (dezembro de 2026) têm o rateio refeito na ordem atual. O valor de cada doação não muda. O mesmo vale para a troca das portas (janeiro de 2027): as doações para o esmalte, que saiu do orçamento, passam para a porta. O campo `rateio` do arquivo guarda a versão da regra.
 
 ### 3.5 Barras
 - **Sala:** soma creditada nas células do ambiente ÷ meta do ambiente.
 - **Material:** soma creditada nas células do material ÷ meta do material.
-- **Total:** soma de toda a matriz ÷ R$ 35.831,21.
+- **Total:** soma de toda a matriz ÷ R$ 39.596,17.
 - A porcentagem exibida é arredondada **para baixo**. Só mostra 100% quando a meta foi mesmo atingida.
 
 ---
@@ -265,14 +262,14 @@ Doações, créditos e eventos ficam no mesmo arquivo para que uma única grava�
 ### 6.4 Página
 - Meta total e quanto já entrou na conta.
 - Duas abas: doar para um material ou doar para uma sala.
-- Barras das 9 salas e dos 7 materiais.
+- Barras das 9 salas e dos 6 materiais.
 - Formulário: valor, destino, e-mail, CPF/CNPJ e nome (opcional).
 - Depois de criar a cobrança: QR Code, copia-e-cola e o aviso da seção 4.
 - Informa o uso da sobra: *"Se a arrecadação passar da meta, o valor a mais será usado na mesma obra."*
 - Ordem: apelo com foto, progresso, formulário, fotos das salas, barras por sala e por material, compartilhamento.
 - Fotos "hoje / como vai ficar" em `public/assets/images/centro/`. Toda imagem do projeto leva o aviso de que é ilustrativa.
 - O destino já vem sugerido: a primeira sala incompleta na ordem canônica. A pessoa pode trocar.
-- Valores prontos: R$ 10, 20, 50, 100 e 680 (uma porta), mais o campo para digitar outro. Cada um mostra o que compra pelos preços da matriz, já descontada a tarifa pública de R$ 1,99. Se um preço mudar, revisar `VALORES_SUGERIDOS`.
+- Valores prontos: R$ 10, 20, 50, 100 e 1.180 (uma porta), mais o campo para digitar outro. Cada um mostra o que compra pelos preços da matriz, já descontada a tarifa pública de R$ 1,99. Se um preço mudar, revisar `VALORES_SUGERIDOS`.
 - O texto deixa claro que o espaço ainda não está aberto.
 - A página do PIX é sempre `noindex` e, depois do pagamento, mostra o agradecimento.
 - Segue o design system do portal e a WCAG 2.1 AA. As barras têm nome e valor acessíveis.
@@ -340,8 +337,8 @@ A [Spec 26](26-remocao-escola-social.md) só permite publicar projetos em funcio
 ## 10. Critérios de Aceite
 
 ### Modelo de dados (#20)
-- [ ] Dado o JSON canônico, quando as metas são somadas, então o total é 3.583.121 centavos.
-- [ ] Dado o Hall, então ele não tem meta de kit de porta nem de esmalte.
+- [ ] Dado o JSON canônico, quando as metas são somadas, então o total é 3.959.617 centavos.
+- [ ] Dado o Hall, então ele não tem meta de porta.
 - [ ] Dado um JSON com ambiente fora de ordem, material desconhecido ou total inconsistente, então a validação falha.
 
 ### Motor de progresso (#21)

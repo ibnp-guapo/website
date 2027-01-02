@@ -24,10 +24,10 @@ final class ProgramacaoRoutesTest extends TestCase
 
         $this->assertStringContainsString('Encontros Comunitários & Programação Aberta', $output);
         $this->assertStringNotContainsString('Cultos & Encontros de Fé', $output);
-        $this->assertStringNotContainsString('Encontro de Ensino & Formação de Valores', $output);
-        $this->assertStringContainsString('Encontro Comunitário de Celebração & Acolhimento (manhã)', $output);
-        $this->assertStringContainsString('Encontro Comunitário de Celebração & Acolhimento (noite)', $output);
-        $this->assertStringContainsString('9:00 às 10:30', $output);
+        $this->assertStringContainsString('Encontro de Ensino & Formação de Valores', $output);
+        $this->assertStringNotContainsString('(manhã)', $output);
+        $this->assertStringNotContainsString('(noite)', $output);
+        $this->assertStringNotContainsString('9:00 às 10:30', $output);
         $this->assertStringContainsString('Quero visitar: fale com a gente', $output);
         $this->assertStringContainsString('wa.me/5562998700089?text=Ol%C3%A1!%20Quero%20visitar%20a%20IBNP', $output);
         $this->assertStringContainsString('Encontro Comunitário de Celebração & Acolhimento', $output);
@@ -74,28 +74,38 @@ final class ProgramacaoRoutesTest extends TestCase
             }
             $inicio = new \DateTimeImmutable($evento['startDate']);
             $this->assertGreaterThan(new \DateTimeImmutable('now'), new \DateTimeImmutable($evento['endDate']));
-            $this->assertSame('7', $inicio->format('N'));
+            $this->assertContains($inicio->format('N'), ['3', '7']);
             $this->assertSame('0', $evento['offers']['price']);
         }
     }
 
     public function testProximaOcorrenciaVaiParaODomingoCertoNoFuso(): void
     {
-        $culto = $this->controller->loadAgenda()->cultosRegulares[0]; // domingo 09:00, 90 min
+        $culto = $this->controller->loadAgenda()->cultosRegulares[1]; // domingo 19:30, 90 min
         $tz = 'America/Sao_Paulo';
 
         // Segunda-feira -> próximo domingo
         [$i, $f] = $this->controller->proximaOcorrencia($culto, $tz, new \DateTimeImmutable('2026-12-07 15:00', new \DateTimeZone($tz)));
-        $this->assertSame('2026-12-13T09:00:00-03:00', $i->format('c'));
-        $this->assertSame('2026-12-13T10:30:00-03:00', $f->format('c'));
+        $this->assertSame('2026-12-13T19:30:00-03:00', $i->format('c'));
+        $this->assertSame('2026-12-13T21:00:00-03:00', $f->format('c'));
 
         // Domingo durante o encontro -> hoje
-        [$i] = $this->controller->proximaOcorrencia($culto, $tz, new \DateTimeImmutable('2026-12-13 10:00', new \DateTimeZone($tz)));
-        $this->assertSame('2026-12-13T09:00:00-03:00', $i->format('c'));
+        [$i] = $this->controller->proximaOcorrencia($culto, $tz, new \DateTimeImmutable('2026-12-13 20:00', new \DateTimeZone($tz)));
+        $this->assertSame('2026-12-13T19:30:00-03:00', $i->format('c'));
 
         // Domingo depois do encontro -> domingo seguinte
-        [$i] = $this->controller->proximaOcorrencia($culto, $tz, new \DateTimeImmutable('2026-12-13 11:00', new \DateTimeZone($tz)));
-        $this->assertSame('2026-12-20T09:00:00-03:00', $i->format('c'));
+        [$i] = $this->controller->proximaOcorrencia($culto, $tz, new \DateTimeImmutable('2026-12-13 21:30', new \DateTimeZone($tz)));
+        $this->assertSame('2026-12-20T19:30:00-03:00', $i->format('c'));
+    }
+
+    public function testProximaOcorrenciaDaQuartaFeira(): void
+    {
+        $culto = $this->controller->loadAgenda()->cultosRegulares[0]; // quarta-feira 19:30
+        $tz = 'America/Sao_Paulo';
+
+        [$i, $f] = $this->controller->proximaOcorrencia($culto, $tz, new \DateTimeImmutable('2027-01-02 12:00', new \DateTimeZone($tz)));
+        $this->assertSame('2027-01-06T19:30:00-03:00', $i->format('c'));
+        $this->assertSame('2027-01-06T21:00:00-03:00', $f->format('c'));
     }
 
     public function testLoadAgendaReturnsValidData(): void
@@ -104,13 +114,12 @@ final class ProgramacaoRoutesTest extends TestCase
         $this->assertSame('Igreja Batista Nacional da Paz de Guapó', $agenda->nomeOrganizacao);
         $this->assertCount(2, $agenda->cultosRegulares);
 
-        $fimEsperado = ['09:00' => '10:30', '19:30' => '21:00'];
+        $this->assertSame(['quarta-feira', 'domingo'], array_map(static fn ($c) => $c->diaSemana, $agenda->cultosRegulares));
         foreach ($agenda->cultosRegulares as $culto) {
             $this->assertSame(90, $culto->duracaoMinutos);
             $this->assertFalse($culto->transmissaoAoVivo);
-            $this->assertSame('domingo', $culto->diaSemana);
-            $this->assertArrayHasKey($culto->horario, $fimEsperado);
-            $this->assertSame($fimEsperado[$culto->horario], $culto->getHorarioFim());
+            $this->assertSame('19:30', $culto->horario);
+            $this->assertSame('21:00', $culto->getHorarioFim());
         }
     }
 }

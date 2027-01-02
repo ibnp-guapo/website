@@ -86,7 +86,7 @@ A cidade guarda as marcas de sua origem rural e religiosa. Algumas datas e lugar
 
 Guapó nasceu porque alguém doou um pedaço de terra para um lugar de encontro, e as famílias vieram morar ao redor. Mais de cem anos depois, a cidade continua crescendo do mesmo jeito: com gente que chega, fica e constrói a vida aqui.
 
-Na IBNP, a gente acredita que ninguém deve chegar sozinho. Se você é novo em Guapó, o nosso [Guia de Chegada](/guia-de-chegada) explica os primeiros passos: documentos, saúde, escola, trabalho e transporte. E as portas da igreja estão abertas todos os domingos, às 9h e às 19h30. [Veja a programação](/programacao) e venha conhecer a gente.
+Na IBNP, a gente acredita que ninguém deve chegar sozinho. Se você é novo em Guapó, o nosso [Guia de Chegada](/guia-de-chegada) explica os primeiros passos: documentos, saúde, escola, trabalho e transporte. E as portas da igreja estão abertas às quartas e domingos, às 19h30. [Veja a programação](/programacao) e venha conhecer a gente.
 
 ## Fontes
 

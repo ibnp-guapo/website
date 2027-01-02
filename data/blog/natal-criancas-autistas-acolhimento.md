@@ -53,7 +53,7 @@ Muitas famílias deixam de ir às festas por medo do julgamento. Saber que serã
 
 Vale o mesmo. Uma criança que se levanta, faz sons ou precisa sair no meio do encontro não está atrapalhando. Ela faz parte. Jesus disse: "Deixem vir a mim as crianças" (Marcos 10.14), e não pediu que elas ficassem quietas primeiro.
 
-Se a sua família quer visitar a IBNP e tem alguma necessidade especial, [mande uma mensagem antes](https://wa.me/5562998700089?text=Ol%C3%A1!%20Quero%20visitar%20a%20IBNP%20com%20uma%20crian%C3%A7a%20autista%20e%20gostaria%20de%20conversar%20antes.). Conte do que a criança gosta e o que a incomoda, e conversamos sobre a melhor forma de receber vocês. Os encontros são aos domingos, às 9h e às 19h30. [Veja a programação](/programacao).
+Se a sua família quer visitar a IBNP e tem alguma necessidade especial, [mande uma mensagem antes](https://wa.me/5562998700089?text=Ol%C3%A1!%20Quero%20visitar%20a%20IBNP%20com%20uma%20crian%C3%A7a%20autista%20e%20gostaria%20de%20conversar%20antes.). Conte do que a criança gosta e o que a incomoda, e conversamos sobre a melhor forma de receber vocês. Os encontros são às quartas e domingos, às 19h30. [Veja a programação](/programacao).
 
 ## Direitos que a família precisa conhecer
 

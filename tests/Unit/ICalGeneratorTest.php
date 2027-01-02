@@ -41,15 +41,14 @@ final class ICalGeneratorTest extends TestCase
         $veventCount = substr_count($ical, 'BEGIN:VEVENT');
         $this->assertSame(2, $veventCount, 'O arquivo .ics deve conter exatamente 2 VEVENTs regulares');
 
-        // Encontro de domingo de manhã (09:00 às 10:30)
-        $this->assertStringContainsString('UID:culto-domingo-manha@ibnpguapo.org.br', $ical);
-        $this->assertStringContainsString('T090000', $ical);
-        $this->assertStringContainsString('T103000', $ical);
-        $this->assertStringContainsString('Encontro Comunitário de Celebração & Acolhimento (manhã)', $ical);
+        // Encontro de quarta-feira (19:30 às 21:00)
+        $this->assertStringContainsString('UID:culto-quarta-ensino@ibnpguapo.org.br', $ical);
+        $this->assertStringContainsString('RRULE:FREQ=WEEKLY;BYDAY=WE', $ical);
+        $this->assertStringContainsString('Encontro de Ensino & Formação de Valores', $ical);
 
-        // Quarta-feira foi encerrada
-        $this->assertStringNotContainsString('UID:culto-quarta-ensino@ibnpguapo.org.br', $ical);
-        $this->assertStringNotContainsString('BYDAY=WE', $ical);
+        // Domingo de manhã foi encerrado
+        $this->assertStringNotContainsString('UID:culto-domingo-manha@ibnpguapo.org.br', $ical);
+        $this->assertStringNotContainsString('T090000', $ical);
 
         // Encontro de domingo à noite (19:30 às 21:00)
         $this->assertStringContainsString('T193000', $ical);
